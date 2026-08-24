@@ -1,0 +1,1729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRBC 2.9</title>
+<style>
+/* ===========================================================================
+   CRBC 2.9 — design tokens
+   One system, three scales: radius, elevation, spacing. Every colour is a
+   semantic triple (-fg text / -bg surface / -ln border) so nothing is ad hoc
+   and every pair can be contrast-verified mechanically.
+   Vibrancy lives on the DATA (bundles, numbers, status), not on the page
+   chrome — colour here is signal, not decoration.
+   ======================================================================== */
+:root{
+  /* radius — 4 steps, no more */
+  --r-xs:7px; --r-sm:11px; --r-md:16px; --r-lg:22px; --r-full:999px;
+  /* density multiplier, driven by the Compact/Comfortable control */
+  --sp:1;
+  --s1:calc(4px*var(--sp));  --s2:calc(8px*var(--sp));   --s3:calc(12px*var(--sp));
+  --s4:calc(16px*var(--sp)); --s5:calc(22px*var(--sp));  --s6:calc(30px*var(--sp));
+  --wrap:min(1440px,100%);
+
+  /* ---- LIGHT ---- */
+  --bg:#eaf0f9; --bg2:#dde6f4;
+  --surface:#ffffff; --surface2:#f7fafd; --surfaceHi:#ffffff;
+  --text:#0e1c2e; --muted:#546479; --line:#dbe4f0; --lineHi:#c3d2e6;
+
+  --brand:#1e5fa8; --brand-bg:#e8f1fc; --brand-ln:#9dc4ea; --brand-solid:#2f74b5;
+  --navy:#14314f; --navy2:#1f4f79;
+  --clean:#0d7743; --clean-bg:#e2f6ec; --clean-ln:#7ed0a4; --clean-solid:#12a05a;
+  /* foreground inks for vivid solid fills — bright greens need dark ink,
+     saturated reds need light ink. Each verified against its own fill. */
+  --on-clean:#04220f; --on-bad:#ffffff; --on-gold:#281e04;
+  --carry:#1f6fb0; --carry-bg:#e3f0fb; --carry-ln:#8fc2ec; --carry-solid:#2f74b5;
+  --brk:#9b6116;   --brk-bg:#fdf0dd;   --brk-ln:#eecb92;   --brk-solid:#d08a24;
+  --warn:#a15a12;  --warn-bg:#fbeecf;  --warn-ln:#e8c98a;
+  --bad:#b3261e;   --bad-bg:#fdeceb;   --bad-ln:#f0b4b0;   --bad-solid:#d8382e;
+  --gold:#b78a2e;  --gold2:#d9b25a;    --goldtxt:#947025;
+  --input:#fffbe9; --inputline:#e7d9a3;
+  --focus:#1f4f79;
+
+  /* elevation — a tight contact shadow plus a soft ambient one.
+     Two layers read as depth; one big blur reads as a 2019 modal. */
+  --e1:0 1px 2px rgba(16,38,66,.07), 0 2px 6px rgba(16,38,66,.05);
+  --e2:0 2px 4px rgba(16,38,66,.07), 0 8px 20px -6px rgba(16,38,66,.14);
+  --e3:0 4px 8px rgba(16,38,66,.09), 0 20px 44px -12px rgba(16,38,66,.22);
+  --ring:inset 0 1px 0 rgba(255,255,255,.9);
+  --glow-clean:0 6px 20px -10px rgba(18,160,90,.55);
+  --glow-bad:0 6px 20px -10px rgba(216,56,46,.5);
+  --glow-brand:0 6px 20px -10px rgba(47,116,181,.5);
+  --heroA:#1b4a7a; --heroB:#123456; --heroC:#0d2a45;
+}
+.dark{
+  --bg:#050912; --bg2:#080e1c;
+  --surface:#0e1728; --surface2:#111c31; --surfaceHi:#16223a;
+  --text:#eaf0fb; --muted:#94a6c4; --line:#20304a; --lineHi:#2c3f5e;
+
+  --brand:#5aa4ff; --brand-bg:#0b1f3c; --brand-ln:#1f4d85; --brand-solid:#3d8de8;
+  --navy:#0b1b2e; --navy2:#17395c;
+  --clean:#3ee08f; --clean-bg:#062a1c; --clean-ln:#136141; --clean-solid:#1fbd73;
+  --on-clean:#04220f; --on-bad:#2a0705; --on-gold:#3a2c07;
+  --carry:#6fb2ec; --carry-bg:#0a2338; --carry-ln:#255a86; --carry-solid:#3d8de8;
+  --brk:#ffbe5c;   --brk-bg:#2d2109;   --brk-ln:#6f521a;   --brk-solid:#e09b28;
+  --warn:#f5c86b;  --warn-bg:#2b2210;  --warn-ln:#6a5520;
+  --bad:#ff8f8f;   --bad-bg:#33110f;   --bad-ln:#7a2a26;   --bad-solid:#e0554d;
+  --gold:#f0cd7f;  --gold2:#ffe3a8;    --goldtxt:#e2bd6c;
+  --input:#231c07; --inputline:#4a3d14;
+  --focus:#ffd98a;
+
+  --e1:0 1px 2px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35);
+  --e2:0 2px 4px rgba(0,0,0,.5), 0 10px 24px -8px rgba(0,0,0,.6);
+  --e3:0 4px 10px rgba(0,0,0,.55), 0 24px 50px -14px rgba(0,0,0,.75);
+  --ring:inset 0 1px 0 rgba(255,255,255,.07);
+  --glow-clean:0 8px 26px -12px rgba(62,224,143,.6);
+  --glow-bad:0 8px 26px -12px rgba(255,143,143,.55);
+  --glow-brand:0 8px 26px -12px rgba(90,164,255,.55);
+  --heroA:#17395c; --heroB:#0f2740; --heroC:#0a1a2c;
+}
+body[data-density="compact"]{--sp:.68}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  background:
+   radial-gradient(900px 500px at 6% -8%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 60%),
+   radial-gradient(700px 420px at 98% -4%,color-mix(in srgb,var(--gold) 11%,transparent),transparent 58%),
+   linear-gradient(180deg,var(--bg),var(--bg2));
+  background-attachment:fixed;min-height:100vh;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* focus: outline (survives Windows High Contrast Mode), never box-shadow */
+*:focus{outline:none}
+*:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:var(--r-xs)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ic{width:1em;height:1em;flex:none;vertical-align:-.13em}
+
+/* ---------------- header ---------------- */
+.top{position:relative;overflow:hidden;color:#fff;padding:var(--s5) 0;
+  background:linear-gradient(115deg,var(--heroC),var(--heroA) 52%,var(--heroB));
+  box-shadow:var(--e3)}
+.top:before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(600px 200px at 12% 0%,rgba(120,190,255,.22),transparent 70%),
+             radial-gradient(500px 180px at 88% 120%,rgba(240,205,127,.16),transparent 70%)}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,var(--gold2),var(--gold),var(--brand-solid),transparent)}
+.topin{position:relative;max-width:var(--wrap);margin:auto;padding:0 var(--s5);
+  display:flex;justify-content:space-between;align-items:center;gap:var(--s4);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.logo{width:48px;height:48px;border-radius:var(--r-md);display:grid;place-items:center;
+  font-weight:900;font-size:21px;color:#fff;letter-spacing:.5px;flex:none;
+  background:linear-gradient(145deg,var(--brand-solid),var(--navy2));
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.35)}
+.brand h1{margin:0;font-size:19px;letter-spacing:-.1px;font-weight:800}
+.brand .sub{color:#b9d0e8;font-size:12px;font-weight:600;letter-spacing:.35px;margin-top:2px}
+.actions{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+
+.chip{border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.10);color:#fff;
+  border-radius:var(--r-full);padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;
+  font-family:inherit;display:inline-flex;align-items:center;gap:7px;
+  transition:background .18s,transform .18s,box-shadow .18s}
+.chip:hover{background:rgba(255,255,255,.2);transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.chip:active{transform:translateY(0) scale(.98)}
+.seg{display:inline-flex;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.26);
+  border-radius:var(--r-full);padding:3px;gap:2px}
+.segbtn{border:0;background:transparent;color:#cfe0f2;border-radius:var(--r-full);
+  padding:7px 13px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;
+  display:inline-flex;align-items:center;gap:6px;transition:background .18s,color .18s}
+.segbtn:hover{color:#fff}
+.segbtn.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+
+.wrap{max-width:var(--wrap);margin:auto;padding:var(--s5)}
+
+/* ---------------- banners ---------------- */
+.banner{display:flex;align-items:flex-start;gap:var(--s3);border-radius:var(--r-md);
+  padding:var(--s3) var(--s4);margin-bottom:var(--s3);font-size:14px;font-weight:650;
+  line-height:1.5;border:1px solid;box-shadow:var(--e1);animation:drop .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.banner .bi{flex:none;width:26px;height:26px;border-radius:var(--r-xs);display:grid;place-items:center;font-size:15px}
+.banner.danger{border-color:var(--bad-ln);background:var(--bad-bg);color:var(--bad)}
+.banner.danger .bi{background:var(--bad-solid);color:#fff}
+.banner.warn{border-color:var(--warn-ln);background:var(--warn-bg);color:var(--warn)}
+.banner.warn .bi{background:var(--warn);color:var(--warn-bg)}
+.banner .btn{padding:8px 13px;font-size:13px}
+
+/* ---------------- hero stat cards ---------------- */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3);margin-bottom:var(--s4)}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:var(--s4) var(--s4) var(--s4) calc(var(--s4) + 6px);
+  box-shadow:var(--e2),var(--ring);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,var(--brand-solid),var(--navy2))}
+.card:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--brand) 12%,transparent),transparent 68%);pointer-events:none}
+.card.hero{background:linear-gradient(140deg,var(--heroA),var(--heroB) 60%,var(--heroC));
+  border-color:transparent;box-shadow:var(--e3),inset 0 1px 0 rgba(255,255,255,.14)}
+.card.hero:before{background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.card.hero:after{background:radial-gradient(circle,rgba(240,205,127,.22),transparent 68%)}
+.card.hero .label{color:#c6d9ee}
+.card.hero .value{color:#fff}
+.card.hero .csub{color:#a9c4de}
+.card.ok:before{background:linear-gradient(180deg,var(--clean-solid),var(--clean))}
+.card.ok{box-shadow:var(--e2),var(--ring),var(--glow-clean)}
+.card.out:before{background:linear-gradient(180deg,var(--bad-solid),var(--bad))}
+.card.out{box-shadow:var(--e2),var(--ring),var(--glow-bad)}
+.card .label{position:relative;text-transform:uppercase;color:var(--muted);font-size:10.5px;
+  font-weight:800;letter-spacing:.9px}
+.card .value{position:relative;font-size:clamp(24px,2.4vw,33px);font-weight:800;color:var(--text);
+  margin-top:6px;letter-spacing:-.8px;line-height:1.05}
+.card .value.sm{font-size:clamp(18px,1.7vw,23px);letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.card .value.good{color:var(--clean)}
+.card .value.bad{color:var(--bad)}
+.csub{position:relative;font-size:11.5px;color:var(--muted);font-weight:650;margin-top:6px;
+  min-height:1.3em;line-height:1.4}
+
+/* ---------------- denomination progress strip ---------------- */
+.strip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s4);margin-bottom:var(--s4);box-shadow:var(--e1),var(--ring)}
+.striphead{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);
+  flex-wrap:wrap;margin-bottom:var(--s3)}
+.striptitle{font-size:11px;text-transform:uppercase;letter-spacing:.9px;font-weight:800;color:var(--muted)}
+.stripprog{flex:1;min-width:120px;height:7px;border-radius:var(--r-full);background:var(--line);overflow:hidden;max-width:260px}
+.stripprog i{display:block;height:100%;border-radius:var(--r-full);
+  background:linear-gradient(90deg,var(--clean-solid),var(--clean));transition:width .45s cubic-bezier(.2,.9,.3,1)}
+.stripcount{font-size:12.5px;font-weight:800;color:var(--text)}
+.pips{display:flex;gap:var(--s2);flex-wrap:wrap}
+.pip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface2);
+  color:var(--muted);border-radius:var(--r-full);padding:7px 13px;font-size:13px;font-weight:750;
+  cursor:pointer;font-family:inherit;transition:transform .18s,box-shadow .18s,border-color .18s,color .18s}
+.pip:hover{transform:translateY(-2px);box-shadow:var(--e1);color:var(--text);border-color:var(--lineHi)}
+.pip .dot{width:8px;height:8px;border-radius:50%;background:var(--lineHi);flex:none}
+.pip.active{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);
+  box-shadow:var(--glow-brand)}
+.pip.active .dot{background:var(--brand-solid)}
+.pip.done{border-color:var(--clean-ln);color:var(--clean);background:var(--clean-bg)}
+.pip.done .dot{background:var(--clean-solid)}
+.pip.out{border-color:var(--bad-ln);color:var(--bad);background:var(--bad-bg)}
+.pip.out .dot{background:var(--bad-solid)}
+
+/* ---------------- tabs ---------------- */
+.tabbar{display:flex;gap:var(--s2);flex-wrap:wrap;margin:0 0 -1px;position:relative;z-index:2}
+.tabbtn{border:1px solid var(--line);border-bottom-color:transparent;
+  border-radius:var(--r-md) var(--r-md) 0 0;padding:12px 20px;background:var(--surface2);
+  color:var(--muted);font-weight:750;cursor:pointer;font-size:14px;font-family:inherit;
+  display:inline-flex;align-items:center;gap:8px;transition:color .18s,background .18s}
+.tabbtn:hover{color:var(--text);background:var(--surface)}
+.tabbtn.active{background:var(--surface);color:var(--text);border-color:var(--line);
+  border-bottom-color:var(--surface);box-shadow:0 -3px 0 var(--brand-solid) inset}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:0 var(--r-lg) var(--r-lg) var(--r-lg);
+  padding:var(--s5);box-shadow:var(--e2),var(--ring)}
+h2{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+h3{margin:var(--s5) 0 var(--s3);font-size:13px;letter-spacing:.7px;text-transform:uppercase;
+  font-weight:800;color:var(--muted);display:flex;align-items:center;gap:10px}
+h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.count{background:var(--brand-bg);color:var(--brand);border:1px solid var(--brand-ln);
+  border-radius:var(--r-full);font-size:12px;padding:2px 10px;font-weight:800;letter-spacing:0}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.6}
+
+/* ---------------- controls ---------------- */
+.controls{display:flex;gap:var(--s3);flex-wrap:wrap;align-items:flex-start;margin:var(--s4) 0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:800}
+select,input.numin{border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 13px;
+  background:var(--surface2);color:var(--text);font-weight:750;cursor:pointer;font-size:14px;
+  font-family:inherit;transition:border-color .18s,box-shadow .18s,background .18s}
+input.numin{width:132px;cursor:text}
+select:hover,input.numin:hover{border-color:var(--lineHi);background:var(--surface)}
+.fieldnote{font-size:11px;color:var(--muted);font-weight:700;min-height:1.15em;max-width:150px}
+
+.toggle{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);
+  border-radius:var(--r-sm);background:var(--surface2);padding:10px 13px;cursor:pointer;
+  font-weight:750;font-size:13px;color:var(--text);font-family:inherit;transition:border-color .18s}
+.toggle:hover{border-color:var(--lineHi)}
+.switch{width:38px;height:21px;border-radius:var(--r-full);background:var(--lineHi);position:relative;
+  transition:background .2s;flex:none}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:left .2s cubic-bezier(.2,.9,.3,1)}
+.toggle.on .switch{background:linear-gradient(135deg,var(--brand-solid),var(--navy2))}
+.toggle.on .switch:after{left:19px}
+
+textarea{width:100%;min-height:calc(96px*var(--sp));background:var(--input);color:var(--text);
+  border:1px solid var(--inputline);border-radius:var(--r-md);padding:var(--s4);
+  font:16px/1.55 Consolas,"Courier New",monospace;letter-spacing:1.5px;resize:vertical;
+  font-variant-numeric:tabular-nums;transition:border-color .18s,box-shadow .18s}
+textarea:hover{border-color:var(--gold)}
+
+/* ---------------- parsed readback ---------------- */
+.readback{margin-top:var(--s3)}
+.rbhead{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:var(--s2)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.stackchip{border:1px solid var(--line);background:var(--surface2);border-radius:var(--r-xs);
+  padding:4px 10px;font-size:13px;font-weight:800;color:var(--text)}
+.rejects{margin-top:var(--s3);border:1px solid var(--bad-ln);background:var(--bad-bg);color:var(--bad);
+  border-radius:var(--r-md);padding:var(--s3) var(--s4);font-size:13.5px;font-weight:700;line-height:1.6}
+.rejects .rt{display:inline-block;background:var(--bad-solid);color:var(--on-bad);border-radius:var(--r-xs);
+  padding:1px 8px;font-weight:800;margin-right:6px}
+.rejects ul{margin:7px 0 0;padding-left:20px}
+
+/* ---------------- buttons ---------------- */
+.toolbar{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center;margin:var(--s4) 0}
+.toolbar.sec{margin-bottom:0;padding-top:var(--s3);border-top:1px dashed var(--line)}
+.btn{border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 17px;background:var(--surface2);
+  color:var(--text);font-weight:750;cursor:pointer;font-size:14px;font-family:inherit;
+  display:inline-flex;align-items:center;gap:8px;box-shadow:var(--e1);
+  transition:transform .18s,box-shadow .18s,border-color .18s,filter .18s,background .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--e2);border-color:var(--lineHi);background:var(--surface)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn .ic{width:16px;height:16px}
+.btn.primary{background:linear-gradient(135deg,var(--brand-solid),var(--navy2));color:#fff;border-color:transparent;
+  box-shadow:var(--e2),var(--glow-brand)}
+.btn.primary:hover{filter:brightness(1.09);background:linear-gradient(135deg,var(--brand-solid),var(--navy2))}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--on-gold);border-color:transparent;
+  box-shadow:var(--e2),0 6px 20px -10px rgba(183,138,46,.6)}
+.btn.gold:hover{filter:brightness(1.06);background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--surface2)}
+.btn.sm{padding:9px 13px;font-size:13px}
+.btn.danger:hover{border-color:var(--bad-ln);color:var(--bad);background:var(--bad-bg)}
+.btn.icon{padding:9px;width:38px;height:38px;justify-content:center}
+
+/* ---------------- stat tiles ---------------- */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:var(--s2);margin:var(--s2) 0}
+.sum div{position:relative;border:1px solid var(--line);border-radius:var(--r-md);
+  padding:var(--s3) var(--s3) var(--s3) var(--s4);background:var(--surface2);overflow:hidden}
+.sum div:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand-solid);opacity:.85}
+.sum div:nth-child(2):before{background:var(--gold)}
+.sum div:nth-child(3):before{background:var(--clean-solid)}
+.sum div:nth-child(4):before{background:var(--brk-solid)}
+.sum div:nth-child(5):before{background:var(--carry-solid)}
+.sum small{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:800}
+.sum b{display:block;font-size:clamp(19px,1.8vw,24px);color:var(--text);margin-top:3px;
+  font-weight:800;letter-spacing:-.5px}
+
+/* ---------------- balance block ---------------- */
+.balance{margin:var(--s4) 0;border-radius:var(--r-lg);padding:var(--s4) var(--s5);border:1px solid;
+  box-shadow:var(--e1);position:relative;overflow:hidden}
+.balance:after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,currentColor,transparent 68%);opacity:.09;pointer-events:none}
+.balance.none{border-color:var(--line);background:var(--surface2);color:var(--muted)}
+.balance.none:after{display:none}
+.balance.ok{border-color:var(--clean-ln);background:var(--clean-bg);color:var(--clean);box-shadow:var(--e1),var(--glow-clean)}
+.balance.out{border-color:var(--bad-ln);background:var(--bad-bg);color:var(--bad);
+  box-shadow:var(--e1),var(--glow-bad);border-width:2px}
+.baltitle{position:relative;font-size:16px;font-weight:850;display:flex;align-items:center;gap:10px;
+  margin-bottom:var(--s3);letter-spacing:-.2px}
+.baltitle .bic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:16px}
+.balance.ok .bic{background:var(--clean-solid);color:var(--on-clean)}
+.balance.out .bic{background:var(--bad-solid);color:var(--on-bad)}
+.balance.none .bic{background:var(--line);color:var(--muted)}
+.balrow{position:relative;display:flex;gap:var(--s6);flex-wrap:wrap;font-weight:800}
+.balrow small{display:block;text-transform:uppercase;font-size:10px;letter-spacing:.8px;opacity:.85;font-weight:800}
+.balrow b{font-size:clamp(20px,2vw,26px);display:block;margin-top:3px;letter-spacing:-.6px}
+.balnote{position:relative;margin-top:var(--s3);font-size:12.5px;font-weight:650;opacity:.95;line-height:1.55}
+
+.premade{display:flex;align-items:center;gap:var(--s3);border:1px solid var(--gold2);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%);
+  border-radius:var(--r-md);padding:var(--s3) var(--s4);margin:var(--s3) 0;font-size:13.5px;line-height:1.55}
+.premade .pm-ic{width:32px;height:32px;border-radius:var(--r-xs);display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--on-gold);flex:none}
+.premade b{color:var(--goldtxt)}
+
+/* ---------------- bundle cards — the showpiece ---------------- */
+.bundle{position:relative;border:1px solid var(--line);border-radius:var(--r-md);
+  padding:var(--s3) var(--s4) var(--s3) calc(var(--s4) + 4px);margin:var(--s2) 0;
+  background:var(--surface2);box-shadow:var(--e1);overflow:hidden;
+  transition:transform .18s,box-shadow .18s,border-color .18s}
+.bundle:hover{transform:translateX(2px);box-shadow:var(--e2);border-color:var(--lineHi)}
+.bundle:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.bundle:after{content:"";position:absolute;left:0;top:0;bottom:0;width:110px;pointer-events:none;opacity:.5}
+.bundle.clean:before{background:linear-gradient(180deg,var(--clean-solid),var(--clean))}
+.bundle.clean:after{background:linear-gradient(90deg,color-mix(in srgb,var(--clean) 13%,transparent),transparent)}
+.bundle.chainb:before{background:linear-gradient(180deg,var(--carry-solid),var(--carry))}
+.bundle.chainb:after{background:linear-gradient(90deg,color-mix(in srgb,var(--carry) 12%,transparent),transparent)}
+.bundle.rem:before{background:linear-gradient(180deg,var(--gold),var(--brk-solid))}
+.bundle.rem:after{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 14%,transparent),transparent)}
+.bhead{position:relative;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s2)}
+.bnum{background:var(--surface);border:1px solid var(--lineHi);color:var(--text);border-radius:var(--r-xs);
+  font-weight:800;font-size:12.5px;padding:5px 11px;letter-spacing:.2px}
+.pill{border-radius:var(--r-full);padding:4px 11px;font-size:11px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;display:inline-flex;align-items:center;gap:5px}
+.pill.clean{background:var(--clean-bg);color:var(--clean);border:1px solid var(--clean-ln)}
+.pill.chainb{background:var(--carry-bg);color:var(--carry);border:1px solid var(--carry-ln)}
+.pill.rem{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-ln)}
+.combo{position:relative;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.plus{color:var(--muted);font-weight:800;font-size:15px;opacity:.6}
+.chipnum{display:inline-flex;flex-direction:column;align-items:center;gap:1px;
+  border:1.5px solid var(--lineHi);border-radius:var(--r-sm);padding:6px 13px;background:var(--surface);
+  min-width:50px;box-shadow:var(--e1)}
+.chipnum .n{font-weight:850;font-size:clamp(17px,1.7vw,22px);line-height:1.05;letter-spacing:-.6px}
+.chipnum .t{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);
+  font-weight:800;text-align:center}
+.chipnum.carry{border-color:var(--carry-ln);background:var(--carry-bg)}
+.chipnum.carry .n{color:var(--carry)}
+.chipnum.brk{border-color:var(--brk-ln);background:var(--brk-bg);box-shadow:var(--e1),0 0 0 3px color-mix(in srgb,var(--brk) 12%,transparent)}
+.chipnum.brk .n{color:var(--brk)}
+.eq{border-radius:var(--r-full);padding:7px 15px;font-weight:850;font-size:14px;letter-spacing:-.2px}
+.eq.ok{background:var(--clean-solid);color:var(--on-clean);box-shadow:var(--glow-clean)}
+.eq.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-ln)}
+.say{position:relative;margin-top:var(--s2);font-size:12.5px;color:var(--muted);line-height:1.6;
+  border-top:1px dashed var(--line);padding-top:var(--s2)}
+.say b{color:var(--text);font-weight:800}
+.keepflow{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:var(--s2);
+  font-size:11.5px;font-weight:800;color:var(--carry);background:var(--carry-bg);
+  border:1px solid var(--carry-ln);border-radius:var(--r-full);padding:4px 11px}
+.keepflow .ic{width:14px;height:14px}
+.verifybar{margin-top:var(--s3);border:1px solid var(--line);background:var(--surface2);color:var(--muted);
+  border-radius:var(--r-sm);padding:10px 14px;font-weight:650;font-size:12px;display:flex;
+  align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---------------- tables ---------------- */
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:var(--r-md);margin-top:var(--s2);box-shadow:var(--e1)}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:740px}
+th{background:var(--surface2);color:var(--muted);text-align:left;padding:11px 13px;
+  text-transform:uppercase;font-size:10.5px;letter-spacing:.8px;font-weight:800;
+  border-bottom:1px solid var(--lineHi);position:sticky;top:0;z-index:1}
+td{border-bottom:1px solid var(--line);padding:10px 13px;font-size:14px;font-weight:650}
+tbody tr[data-row]{cursor:pointer;transition:background .16s}
+tbody tr[data-row]:hover{background:color-mix(in srgb,var(--brand) 8%,transparent)}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{background:var(--surface2);font-weight:850;border-bottom:0;
+  border-top:2px solid var(--lineHi);font-size:14.5px}
+.tag{border-radius:var(--r-full);padding:4px 11px;font-size:11px;font-weight:800;display:inline-flex;
+  align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.4px}
+.tag.ok{background:var(--clean-bg);color:var(--clean);border:1px solid var(--clean-ln)}
+.tag.out{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-ln)}
+.tag.na{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.xbtn{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:var(--r-xs);
+  width:30px;height:30px;cursor:pointer;font-family:inherit;display:grid;place-items:center;
+  transition:background .16s,color .16s,border-color .16s,transform .16s}
+.xbtn .ic{width:14px;height:14px}
+.xbtn:hover{border-color:var(--bad-solid);color:#fff;background:var(--bad-solid);transform:translateY(-1px)}
+
+.hidden{display:none!important}
+.empty{padding:var(--s4);border:1px dashed var(--lineHi);border-radius:var(--r-md);color:var(--muted);font-size:14px}
+.logdate{padding:0;margin-bottom:var(--s3);overflow:hidden;border-radius:var(--r-md);
+  border:1px solid var(--line);background:var(--surface2);box-shadow:var(--e1)}
+.logsummary{list-style:none;cursor:pointer;padding:14px 17px;font-weight:800;display:flex;
+  justify-content:space-between;gap:var(--s3);align-items:center;font-size:14.5px}
+.logsummary:hover{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.logsummary::-webkit-details-marker{display:none}
+.logbody{padding:0 17px 17px}
+.session{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:var(--s3);margin-bottom:var(--s3)}
+.sessionhead{display:flex;justify-content:space-between;gap:var(--s3);align-items:center;
+  flex-wrap:wrap;margin-bottom:var(--s2)}
+.sessionmeta{font-size:12px;color:var(--muted);font-weight:750}
+.retention{display:flex;gap:var(--s3);flex-wrap:wrap;align-items:flex-end;margin:0 0 var(--s4);
+  padding-bottom:var(--s3);border-bottom:1px dashed var(--line)}
+
+/* ---------------- toast ---------------- */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(150%);
+  background:var(--surfaceHi);color:var(--text);border-radius:var(--r-md);padding:13px 15px;
+  display:flex;align-items:center;gap:var(--s3);box-shadow:var(--e3);font-weight:750;font-size:14px;
+  z-index:60;max-width:92vw;border:1px solid var(--lineHi);
+  transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s;opacity:0;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto}
+#toast .tbtn{border:1px solid var(--brand-ln);background:var(--brand-bg);color:var(--brand);
+  border-radius:var(--r-xs);padding:7px 13px;font-weight:800;font-size:13px;cursor:pointer;
+  font-family:inherit;flex:none;display:inline-flex;align-items:center;gap:6px}
+#toast .tbtn:hover{filter:brightness(1.1)}
+#toast .tclose{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:3px;
+  font-family:inherit;flex:none;display:grid;place-items:center}
+#toast .tclose .ic{width:16px;height:16px}
+
+/* ---------------- shortcuts dialog ---------------- */
+.modalbg{position:fixed;inset:0;background:rgba(4,10,20,.62);backdrop-filter:blur(3px);
+  z-index:70;display:grid;place-items:center;padding:20px;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border:1px solid var(--lineHi);border-radius:var(--r-lg);
+  box-shadow:var(--e3);max-width:460px;width:100%;padding:var(--s5);animation:pop .24s cubic-bezier(.2,.9,.3,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+.modal h3{margin:0 0 var(--s4)}
+.modal h3:after{display:none}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:650}
+.krow:last-of-type{border-bottom:0}
+kbd{font-family:Consolas,monospace;background:var(--surface2);border:1px solid var(--lineHi);
+  border-bottom-width:2px;border-radius:var(--r-xs);padding:3px 8px;font-size:12px;font-weight:700;color:var(--text)}
+
+.byline{max-width:var(--wrap);margin:var(--s2) auto var(--s6);padding:0 var(--s5);text-align:right;
+  font-size:11px;font-weight:600;letter-spacing:.3px;color:var(--muted);user-select:none}
+
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.cards{grid-template-columns:1fr}.balrow{gap:var(--s4)}
+  table{min-width:600px}.topin{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(forced-colors:active){
+  .card,.bundle,.panel,.pip,.btn{border:1px solid CanvasText}
+  .eq.ok{background:Canvas;color:CanvasText;border:1px solid CanvasText}
+}
+
+/* ===========================================================================
+   PRINT SHEET
+   2.9: these rules moved OUT of @media print so the sheet can be measured
+   off-screen and scaled to genuinely fill one page (§4.5). #printSheet is
+   display:none on screen; only the page-level rules stay in @media print.
+   Colours here are fixed light-on-white and independent of the UI theme.
+   ======================================================================== */
+#printSheet{display:none;color:#000;background:#fff;font-family:"Segoe UI",Arial,sans-serif;
+  --ps:1;font-size:calc(10pt*var(--ps));line-height:1.32;font-variant-numeric:tabular-nums}
+#printSheet .ps-head{border-bottom:calc(2.5px*var(--ps)) solid #14314f;padding-bottom:.6em;margin-bottom:.7em;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+#printSheet .ps-head h1{margin:0;font-size:min(1.85em,19pt);color:#14314f;letter-spacing:.2px;
+  text-wrap:balance}
+#printSheet .ps-head .ps-denom{font-size:min(1.3em,14pt);font-weight:700;color:#14314f;margin-top:.15em}
+#printSheet .ps-head .ps-meta{font-size:min(.92em,10pt);color:#333;text-align:right;line-height:1.45;
+  white-space:nowrap}
+#printSheet .ps-stats{display:flex;border:1px solid #14314f;border-radius:6px;overflow:hidden;margin-bottom:.7em}
+#printSheet .ps-stats div{flex:1;padding:.5em .7em;border-right:1px solid #cbd5e3}
+#printSheet .ps-stats div:last-child{border-right:0}
+#printSheet .ps-stats .k{font-size:min(.78em,9pt);text-transform:uppercase;letter-spacing:.4px;color:#555;
+  font-weight:700;white-space:nowrap}
+#printSheet .ps-stats .v{font-size:min(1.5em,17pt);font-weight:800;color:#14314f}
+#printSheet .ps-note{font-size:.88em;color:#333;margin:0 0 .6em;font-weight:600}
+#printSheet .ps-sectitle{font-size:min(1em,11.5pt);font-weight:800;color:#14314f;text-transform:uppercase;
+  letter-spacing:.4px;margin:.7em 0 .4em;border-bottom:1px solid #cbd5e3;padding-bottom:.2em}
+#printSheet{--pscols:2}
+#printSheet .ps-grid{column-gap:1em;column-count:var(--pscols)}
+#printSheet .ps-b{break-inside:avoid;-webkit-column-break-inside:avoid;border:1px solid #b9c4d4;
+  border-left:calc(4px*var(--ps)) solid #1f6fb0;border-radius:4px;padding:.4em .6em;margin:0 0 .45em;
+  font-size:1em;line-height:1.3}
+#printSheet .ps-b.clean{border-left-color:#0e7f47}
+#printSheet .ps-b.rem{border-left-color:#b78a2e}
+#printSheet .ps-b .bn{font-weight:800;color:#14314f}
+#printSheet .ps-b .op{color:#777;font-weight:700;margin:0 .15em}
+#printSheet .ps-b .lo{color:#1f6fb0;font-weight:800}
+#printSheet .ps-b .cut{color:#9b6116;font-weight:800}
+#printSheet .ps-b .eq{font-weight:800;color:#0e7f47}
+#printSheet .ps-b .keep{color:#1f6fb0;font-weight:700;font-size:.9em;white-space:nowrap}
+#printSheet .ps-b.rem .eq{color:#8a6820}
+#printSheet .ps-bal{margin-top:.7em;border:calc(1.5px*var(--ps)) solid #0e7f47;border-radius:6px;
+  padding:.55em .8em;font-size:min(1.05em,13pt);font-weight:800;color:#0e7f47;display:flex;gap:1.6em;
+  flex-wrap:wrap;align-items:baseline}
+#printSheet .ps-bal.out{border-color:#b3261e;color:#b3261e;border-width:calc(2.5px*var(--ps))}
+#printSheet .ps-bal .bk{font-size:.72em;text-transform:uppercase;letter-spacing:.4px;color:#555;
+  font-weight:700;margin-right:.35em}
+#printSheet .ps-check{margin-top:.5em;font-size:.85em;color:#555;font-weight:600}
+#printSheet .ps-foot{margin-top:1em;display:flex;justify-content:space-between;gap:14px;font-size:.95em;
+  color:#333;border-top:1px solid #cbd5e3;padding-top:.6em}
+#printSheet .ps-foot .sig{flex:1;border-bottom:1px solid #999;height:1.4em;align-self:flex-end}
+#printSheet .ps-build{margin-top:.5em;font-size:.72em;color:#777;text-align:right}
+#psProbe{position:absolute;left:-9999px;top:0;width:100mm;height:1px}
+
+@media print{
+  @page{size:portrait;margin:9mm}
+  html,body{background:#fff!important;color:#000!important}
+  body>header,main,.byline,#toast,.modalbg{display:none!important}
+  #printSheet{display:block!important;position:static!important;left:auto!important;width:auto!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body class="dark" data-density="comfortable">
+<header class="top">
+  <div class="topin">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">C</div>
+      <div>
+        <h1 id="brandTitle">CRBC 2.9 — Cash Reserve Batch Calculator</h1>
+        <div class="sub" id="brandSub">Cash Reserve workflow tool</div>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="seg" role="group" id="densityGroup" aria-label="Density">
+        <button type="button" id="dComfort" class="segbtn active">Comfortable</button>
+        <button type="button" id="dCompact" class="segbtn">Compact</button>
+      </div>
+      <button type="button" id="lang" class="chip">FR</button>
+      <button type="button" id="theme" class="chip">Light mode</button>
+      <button type="button" id="help" class="chip" aria-haspopup="dialog">Shortcuts</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banners"></div>
+
+  <div class="cards">
+    <div class="card hero"><div class="label" id="lblRes">Reserve total value</div><div id="vRes" class="value">$0</div><div class="csub" id="sRes"></div></div>
+    <div class="card"><div class="label" id="lblResBills">Reserve bills</div><div id="vResBills" class="value">0</div><div class="csub" id="sResBills"></div></div>
+    <div class="card"><div class="label" id="lblResBundles">Reserve bundles</div><div id="vResBundles" class="value">0</div><div class="csub" id="sResBundles"></div></div>
+    <div class="card" id="cardBal"><div class="label" id="lblBal">Balance</div><div id="vBal" class="value sm">—</div><div class="csub" id="sBal"></div></div>
+  </div>
+
+  <div class="strip">
+    <div class="striphead">
+      <span class="striptitle" id="stripTitle">Denominations</span>
+      <div class="stripprog"><i id="stripBar" style="width:0%"></i></div>
+      <span class="stripcount" id="stripCount">0 / 8</span>
+    </div>
+    <div class="pips" id="pips"></div>
+  </div>
+
+  <div class="tabbar" role="tablist" aria-label="Sections">
+    <button type="button" id="assistTab" class="tabbtn active" role="tab" aria-selected="true" aria-controls="assist" tabindex="0">Bundle Assist</button>
+    <button type="button" id="logsTab" class="tabbtn" role="tab" aria-selected="false" aria-controls="logsPanel" tabindex="-1">Logs</button>
+  </div>
+
+  <section id="assist" class="panel" role="tabpanel" aria-labelledby="assistTab" tabindex="0">
+    <h2 id="assistHeading">Bundle Assist</h2>
+    <p id="helpText" class="muted">Enter every physical stack once, then press Start.</p>
+
+    <div class="controls">
+      <div class="field">
+        <label id="denomLabel" for="denom">Denomination</label>
+        <select id="denom"></select>
+        <span class="fieldnote"></span>
+      </div>
+      <div class="field">
+        <label id="existingLabel" for="existing">Full bundles already made</label>
+        <input id="existing" class="numin" type="text" inputmode="numeric" autocomplete="off" value="0">
+        <span class="fieldnote" id="existingNote"></span>
+      </div>
+      <div class="field">
+        <label id="expectedLabel" for="expected">Expected bills (optional)</label>
+        <input id="expected" class="numin" type="text" inputmode="numeric" autocomplete="off" placeholder="—">
+        <span class="fieldnote" id="expectedNote"></span>
+      </div>
+      <div class="field">
+        <label id="entryLabel" for="autoSpace">Number entry</label>
+        <button type="button" class="toggle on" id="autoSpace" role="switch" aria-checked="true"><span class="switch" aria-hidden="true"></span><span id="autoSpaceTxt">Auto-space every 2 digits</span></button>
+        <span class="fieldnote"></span>
+      </div>
+    </div>
+
+    <label for="aIn" class="sr-only" id="aInLabel">Stack counts</label>
+    <textarea id="aIn" placeholder="74 26 6 29 54 57 62 79 84 89 89 96" spellcheck="false" autocomplete="off"></textarea>
+    <p class="muted" id="entryHint" style="margin-top:6px"></p>
+
+    <div id="readback" class="readback"></div>
+
+    <div class="toolbar">
+      <button type="button" id="start" class="btn primary"></button>
+      <button type="button" id="lock" class="btn gold"></button>
+      <button type="button" id="clear" class="btn ghost"></button>
+      <button type="button" id="print" class="btn"></button>
+      <button type="button" id="closeSession" class="btn"></button>
+    </div>
+
+    <div id="out"></div>
+    <div id="srSummary" class="sr-only" role="status" aria-live="polite"></div>
+
+    <h3 id="lockedHeading">Locked Bundle Assist Answers</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th id="thDenom" scope="col">Denomination</th><th id="thBills" scope="col">Bills</th>
+          <th id="thValue" scope="col">Value</th><th id="thBundles" scope="col">Bundles</th>
+          <th id="thRem" scope="col">Remainder</th><th id="thBalance" scope="col">Balance</th>
+          <th><span class="sr-only" id="thAct">Actions</span></th>
+        </tr></thead>
+        <tbody id="locks"></tbody>
+        <tfoot id="locksFoot"></tfoot>
+      </table>
+    </div>
+
+    <div class="toolbar sec">
+      <button type="button" id="expCsv" class="btn sm"></button>
+      <button type="button" id="expJson" class="btn sm"></button>
+      <button type="button" id="impBtn" class="btn sm"></button>
+      <input type="file" id="impFile" accept="application/json,.json" class="hidden">
+    </div>
+  </section>
+
+  <section id="logsPanel" class="panel hidden" role="tabpanel" aria-labelledby="logsTab" tabindex="0">
+    <h2 id="logsHeading">Logs</h2>
+    <p id="logsHelp" class="muted">Click a date to view everything logged that day.</p>
+    <div class="retention">
+      <div class="field">
+        <label id="purgeLabel" for="purgeDays">Retention</label>
+        <select id="purgeDays">
+          <option value="30">30</option><option value="60">60</option>
+          <option value="90" selected>90</option><option value="180">180</option><option value="365">365</option>
+        </select>
+      </div>
+      <button type="button" id="purge" class="btn sm danger"></button>
+      <span class="fieldnote" id="purgeNote"></span>
+    </div>
+    <div id="logsList"></div>
+  </section>
+</main>
+
+<div class="byline" id="byline">CRBC — By Liam Perreault</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modalHost"></div>
+<div id="psProbe" aria-hidden="true"></div>
+<div id="printSheet"></div>
+<script>
+(function(){'use strict';
+/* ============================================================================
+   CRBC 2.9 — Cash Reserve Batch Calculator
+   Single file, zero dependencies, fully offline. No network calls of any kind.
+
+   2.9 CHANGE SUMMARY (vs 2.8)  — presentation + ergonomics; no logic changes
+     §2.3 Visual system rebuilt on tokens: 4 radii, 3 elevations, one density
+          scale, and semantic colour triples. Vibrancy is applied to the DATA
+          (bundles, chips, status, hero card), not to page chrome.
+     §2.4 Compact / Comfortable density control replaces the old
+          Desktop/Laptop/Mobile width buttons (width is now responsive).
+     §2.5 All emoji replaced with inline SVG icons.
+     §4.2 File organised into labelled sections.
+     §4.4 CONFIG block lifted to the top.
+     §4.5 Print sheet is now MEASURED and binary-searched to fill one page,
+          replacing the 2.7/2.8 row-count estimate. Falls back to the old
+          heuristic where no layout engine is available.
+     §4.6 Alt+Up/Down denomination nav, "?" shortcuts dialog.
+     New:  Denomination progress strip — see at a glance which denominations
+           are done, which balance, and which are left.
+
+   THE SOLVER IS UNCHANGED AND BYTE-IDENTICAL TO 2.7 AND 2.8. It was verified
+   over 36,000+ fuzz cases with zero invariant failures. Do not modify it
+   without re-running the harness.
+   ========================================================================= */
+
+/* ===================== 1. CONFIG ===================== */
+const VERSION='2.9';
+const BUILD='2026-08-17';
+/* [code, EN name, FR name, value in dollars] — add a denomination here only. */
+const B=[['POLY5','Poly $5','Polymère 5 $',5],['POLY10','Poly $10','Polymère 10 $',10],
+['POLY20','Poly $20','Polymère 20 $',20],['POLY50','Poly $50','Polymère 50 $',50],
+['POLY100','Poly $100','Polymère 100 $',100],['P1','Paper $1','Papier 1 $',1],
+['P2','Paper $2','Papier 2 $',2],['P1000','Paper $1000','Papier 1000 $',1000]];
+const STRAP=100;      /* bills per strap / bundle */
+const MAXLOGS=400;    /* session cap; oldest pruned with a visible warning */
+/* Conservative printable area: narrower of A4/Letter width, shorter height. */
+const PAGE_W_MM=192, PAGE_H_MM=261.4, PAGE_FILL=0.97;
+const KEY='crbc_v2_9';
+const OLDKEYS=['crbc_v2_8','crbc_v2_7','crbc_v2_6','crbc_v2_5','crbc_v2_4','crbc_v2_3','crbc_v2_2','crbc_v2_1','crbc_v2_0'];
+
+/* density is intentionally NOT defaulted here: init() must be able to tell
+   "never set" from "set", so a retired 2.x layout can migrate correctly. */
+let S={theme:'dark',lang:'en',denom:'POLY5',input:'',existing:0,expected:'',
+       autoSpace:true,records:[],logs:[],activeTab:'assist',retention:90};
+const $=id=>document.getElementById(id);
+
+/* ===================== 2. ICONS (§2.5 — no emoji) ===================== */
+const ICONS={
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ alert:'<path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.3 11.3 1.4 1.4M2 12h2m16 0h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+ moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>',
+ printer:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/>',
+ lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ trash:'<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
+ undo:'<path d="M3 7v6h6"/><path d="M3.5 13a9 9 0 1 0 2.1-9.4L3 7"/>',
+ down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+ arrow:'<path d="M5 12h13M13 6l6 6-6 6"/>',
+ eraser:'<path d="M3 21h18M8.5 21 3 15.5a2 2 0 0 1 0-2.8l8.7-8.7a2 2 0 0 1 2.8 0l5.5 5.5a2 2 0 0 1 0 2.8L12 21"/>',
+ play:'<path d="m5 3 14 9-14 9V3z"/>',
+ archive:'<rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M10 13h4"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+ minus:'<path d="M5 12h14"/>'
+};
+function ic(n,style){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+  'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+
+  (style?' style="'+style+'"':'')+'>'+(ICONS[n]||'')+'</svg>';}
+
+/* ===================== 3. HELPERS ===================== */
+const ESCMAP={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>ESCMAP[c]);}
+function t(en,fr){return S.lang==='fr'?fr:en}
+function num(v){return Number(v||0).toLocaleString(S.lang==='fr'?'fr-CA':'en-CA')}
+function money(v){return S.lang==='fr'?num(v)+' $':'$'+num(v)}
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function valOf(code){const d=B.find(x=>x[0]===code);return d?d[3]:0;}
+function billVal(){return valOf(S.denom||'POLY5');}
+function denomName(code){const d=B.find(x=>x[0]===code);return d?(S.lang==='fr'?d[2]:d[1]):String(code);}
+function denomShort(code){const d=B.find(x=>x[0]===code);return d?(S.lang==='fr'?d[3]+' $':'$'+d[3]):String(code);}
+function intOr(v,dflt){const n=parseInt(String(v==null?'':v).replace(/[^\d-]/g,''),10);return Number.isFinite(n)?n:dflt;}
+
+/* ===================== 4. STORAGE (fails loudly) ===================== */
+let storeOK=true, inFrame=false, prunedNote=false;
+function save(){
+  try{
+    if($('aIn'))S.input=$('aIn').value;
+    if($('denom'))S.denom=$('denom').value;
+    if($('existing'))S.existing=existingCount();
+    if($('expected'))S.expected=$('expected').value.trim();
+    if($('purgeDays'))S.retention=intOr($('purgeDays').value,90);
+    if(S.logs.length>MAXLOGS){S.logs=S.logs.slice(0,MAXLOGS);prunedNote=true;}
+    localStorage.setItem(KEY,JSON.stringify(S));
+    if(!storeOK){storeOK=true;banners();}
+  }catch(e){ if(storeOK){storeOK=false;banners();} }
+}
+function load(){
+  try{
+    let raw=localStorage.getItem(KEY);
+    if(!raw){for(const k of OLDKEYS){raw=localStorage.getItem(k);if(raw)break;}}
+    Object.assign(S,JSON.parse(raw||'{}'));
+  }catch(e){}
+}
+function probeStorage(){
+  try{localStorage.setItem('crbc_probe','1');localStorage.removeItem('crbc_probe');storeOK=true;}
+  catch(e){storeOK=false;}
+  try{inFrame=(window.self!==window.top);}catch(e){inFrame=true;}
+}
+function banners(){
+  const box=$('banners');if(!box)return;
+  let h='';
+  if(inFrame){
+    h+='<div class="banner warn"><span class="bi">'+ic('alert')+'</span><div>'+
+       t('This file is open inside a preview pane (SharePoint / Teams / Outlook). Printing and saving will not work here. Download the file and open it directly in Edge or Chrome.',
+         'Ce fichier est ouvert dans un volet d’aperçu (SharePoint / Teams / Outlook). L’impression et la sauvegarde ne fonctionneront pas ici. Téléchargez le fichier et ouvrez-le directement dans Edge ou Chrome.')+
+       '</div></div>';
+  }
+  if(!storeOK){
+    h+='<div class="banner danger"><span class="bi">'+ic('alert')+'</span><div>'+
+       t('<b>Not saving.</b> This browser is refusing to store data, so nothing you do here is being retained — closing the tab will lose it. Export a backup now.',
+         '<b>Sauvegarde impossible.</b> Ce navigateur refuse d’enregistrer les données : rien n’est conservé et la fermeture de l’onglet effacera tout. Exportez une copie maintenant.')+
+       '<div style="margin-top:10px"><button type="button" class="btn sm" id="bnExport">'+ic('down')+t('Export JSON backup','Exporter une copie JSON')+'</button></div></div></div>';
+  }
+  if(prunedNote){
+    h+='<div class="banner warn"><span class="bi">'+ic('alert')+'</span><div>'+
+       t('Log history reached its '+MAXLOGS+'-session cap and the oldest entries were removed. Export regularly if you need a longer record.',
+         'L’historique a atteint la limite de '+MAXLOGS+' sessions et les plus anciennes ont été supprimées. Exportez régulièrement si un historique plus long est requis.')+
+       '</div></div>';
+  }
+  box.innerHTML=h;
+  const be=$('bnExport');if(be)be.onclick=exportJson;
+}
+
+/* ===================== 5. STRICT PARSER ===================== */
+/* Returns {stacks:[1..100], rejects:[{tok,why}]}. Nothing is dropped silently. */
+function parseInput(raw){
+  const stacks=[],rejects=[];
+  if(!raw)return{stacks,rejects};
+  const toks=String(raw).replace(/[,;\r\n\t]+/g,' ').trim().split(/\s+/).filter(x=>x.length);
+  for(const tok of toks){
+    if(!/^\d+$/.test(tok)){rejects.push({tok,why:'nan'});continue;}
+    if(tok.length>3){rejects.push({tok,why:'over'});continue;}
+    const n=parseInt(tok,10);
+    if(n>STRAP){rejects.push({tok,why:'over'});continue;}
+    if(n<1){rejects.push({tok,why:'zero'});continue;}
+    stacks.push(n);
+  }
+  return{stacks,rejects};
+}
+function rejectWhy(w){
+  if(w==='nan')return t('not a number','n’est pas un nombre');
+  if(w==='over')return t('over 100 — a strap holds at most 100 bills','plus de 100 — une liasse contient au plus 100 billets');
+  return t('must be 1 to 100 — check for a stray digit','doit être de 1 à 100 — vérifier un chiffre en trop');
+}
+/* Auto-space is a TYPING aid: pairs digit runs but recognises 100, and leaves
+   any token containing a non-digit intact so the parser can flag it. */
+function formatAuto(raw){
+  const trailing=/\s$/.test(raw);
+  const toks=String(raw).split(/\s+/).filter(x=>x.length);
+  const out=[];
+  for(const tok of toks){
+    if(!/^\d+$/.test(tok)){out.push(tok);continue;}
+    let i=0;
+    while(i<tok.length){
+      if(tok.substr(i,3)==='100'){out.push('100');i+=3;}
+      else{out.push(tok.substr(i,2));i+=2;}
+    }
+  }
+  return out.join(' ')+(trailing?' ':'');
+}
+function existingCount(){return Math.max(0,intOr(($('existing')&&$('existing').value),0)||0);}
+function expectedCount(){
+  const el=$('expected');const v=el?el.value.trim():'';
+  if(v==='')return null;
+  if(!/^\d+$/.test(v.replace(/[\s,]/g,'')))return null;
+  const n=parseInt(v.replace(/[\s,]/g,''),10);
+  return Number.isFinite(n)&&n>=0?n:null;
+}
+
+/* ===================== 6. ENGINE — UNCHANGED, BYTE-IDENTICAL TO 2.7 =====================
+   Verified: 36,000+ fuzz cases, 0 invariant failures. Conservation holds,
+   bundleCount === floor(total/100) always, remainder === total % 100 always.
+   Do not modify without re-running the harness. */
+function subsetExactly(stacks,target){
+  if(target===0)return[];
+  const dp={0:[]};
+  for(let i=0;i<stacks.length;i++){const v=stacks[i].val;if(v>target)continue;
+    const es=Object.keys(dp).map(Number);
+    for(const s of es){const ns=s+v;if(ns>target)continue;if(dp[ns]===undefined)dp[ns]=dp[s].concat([i]);}
+    if(dp[target])break;}
+  return dp[target]?dp[target].map(i=>stacks[i]):null;
+}
+function poolSum(p){return p.reduce((a,s)=>a+s.val,0);}
+function buildStacks(values){let stacks=[],total=0;values.forEach((v,i)=>{v=Math.floor(v);if(v>0){stacks.push({id:i+1,orig:v,val:v});total+=v;}});return{stacks,total};}
+function sortDesc(pool){return pool.slice().sort((a,b)=>b.val-a.val||a.id-b.id);}
+/* 2.7 RULE — spread the biggest open pile (same engine as 2.6):
+   1) Make whole-stack 100s first (no stack opened at all).
+   2) Then keep ONE open pile: open the biggest stack, and finish each bundle by topping it with whole
+      stacks (biggest-first, as many as fit) and PEELING the small remainder off that same open pile.
+      Keep peeling the SAME pile across bundles until it is used up, then open the next biggest stack.
+   A "stack opened" (break) is only counted when a fresh strapped stack is torn open — peeling more off
+   the pile you already hold is free. This opens the fewest stacks and is easiest for the operator. */
+function solve(values){
+  const {stacks,total}=buildStacks(values);
+  let pool=stacks.map(s=>({...s}));
+  let clean=[],chain=[],breaks=0,guard=0;
+  /* 1) whole-stack exact 100s */
+  while(true){const sub=subsetExactly(pool.filter(s=>s.val>0),100);if(!sub||!sub.length)break;
+    clean.push(sub.map(s=>({val:s.val})));const ids=new Set(sub.map(s=>s.id));pool=pool.filter(s=>!ids.has(s.id));}
+  /* 2) spread one open pile */
+  let pile=0,pileFrom=null;
+  const openBiggest=()=>{const s=sortDesc(pool)[0];pool=pool.filter(x=>x.id!==s.id);breaks++;pile=s.val;pileFrom=s.orig;};
+  while(poolSum(pool)+pile>=100 && guard++<100000){
+    const bundle={items:[]};let opened=false;
+    if(pile<=0){openBiggest();opened=true;}
+    /* top up with whole stacks biggest-first, as many as fit under/at 100 */
+    let base=0,used=[];
+    for(const s of sortDesc(pool)){ if(base+s.val<=100){ base+=s.val; used.push(s);} if(base===100)break; }
+    used.forEach(s=>bundle.items.push({type:'whole',val:s.val}));
+    const ids=new Set(used.map(s=>s.id));pool=pool.filter(s=>!ids.has(s.id));
+    let shortfall=100-base;
+    if(shortfall===0){bundle.exact=true;chain.push(bundle);continue;}
+    if(pile>=shortfall){
+      bundle.items.push({type:'peel',take:shortfall,from:pileFrom,opened:opened,pileAfter:pile-shortfall});
+      pile-=shortfall;chain.push(bundle);
+    }else{
+      /* use the rest of this pile, then open the next biggest for the remainder */
+      if(pile>0)bundle.items.push({type:'peel',take:pile,from:pileFrom,opened:opened,pileAfter:0});
+      let need2=shortfall-pile;pile=0;
+      openBiggest();
+      bundle.items.push({type:'peel',take:need2,from:pileFrom,opened:true,pileAfter:pile-need2});
+      pile-=need2;chain.push(bundle);
+    }
+  }
+  let remainder=pool.map(s=>({type:'whole',val:s.val}));
+  if(pile>0)remainder.push({type:'pile',val:pile});
+  const remSum=remainder.reduce((a,x)=>a+x.val,0);
+  return {total,clean,chain,remainder,remSum,breaks,bundleCount:clean.length+chain.length};
+}
+
+/* ===================== 7. RESERVE ROLL-UP ===================== */
+function reserve(){
+  let bills=0,value=0,bundles=0,rem=0,checked=0,out=0;
+  (S.records||[]).forEach(r=>{
+    const bv=(r.billVal!=null)?r.billVal:valOf(r.denom);
+    bills+=r.total||0;value+=(r.value!=null?r.value:(r.total||0)*bv);
+    bundles+=r.bundles||0;rem+=r.rem||0;
+    if(r.expected!=null){checked++;if(r.expected!==r.total)out++;}
+  });
+  return{bills,value,bundles,rem,checked,out,count:(S.records||[]).length};
+}
+
+/* ===================== 8. RENDER — assist output ===================== */
+function chipNum(val,kind,sub){return '<span class="chipnum'+(kind?' '+kind:'')+'"><span class="n">'+esc(val)+'</span>'+(sub?'<span class="t">'+esc(sub)+'</span>':'')+'</span>';}
+function itemChip(it){
+  if(it.type==='whole')return chipNum(it.val,'',t('full stack','pile pleine'));
+  return chipNum(it.take,'brk',t('of the '+it.from,'de la '+it.from));
+}
+function bundleNarrative(b){
+  const wholes=b.items.filter(x=>x.type==='whole');
+  const peels=b.items.filter(x=>x.type==='peel');
+  let parts=[];
+  if(wholes.length)parts.push(t('add ','ajouter ')+wholes.map(w=>'<b>'+esc(w.val)+'</b>').join(', '));
+  peels.forEach(p=>{
+    if(p.opened)parts.push(t('open the <b>'+esc(p.from)+'</b> pile and take <b>'+esc(p.take)+'</b>','entamer la pile de <b>'+esc(p.from)+'</b> et prendre <b>'+esc(p.take)+'</b>'));
+    else parts.push(t('take <b>'+esc(p.take)+'</b> from the open pile','prendre <b>'+esc(p.take)+'</b> de la pile ouverte'));
+  });
+  let s=parts.join(' • ');
+  const last=peels[peels.length-1];
+  if(last){ s+= last.pileAfter>0 ? ' → '+t('<b>'+esc(last.pileAfter)+'</b> left in the open pile','<b>'+esc(last.pileAfter)+'</b> restant dans la pile ouverte')
+                                 : ' → '+t('open pile used up','pile ouverte épuisée'); }
+  else if(b.exact) s+=' → '+t('closes exactly, nothing opened','se ferme exactement, rien d’entamé');
+  return s;
+}
+function renderReadback(p){
+  const box=$('readback');if(!box)return;
+  let h='';
+  if(p.stacks.length){
+    const tot=p.stacks.reduce((a,b)=>a+b,0);
+    h+='<div class="rbhead">'+t(num(p.stacks.length)+' stack(s) read · '+num(tot)+' bills','Lecture de '+num(p.stacks.length)+' pile(s) · '+num(tot)+' billets')+'</div>';
+    h+='<div class="chips">'+p.stacks.map(v=>'<span class="stackchip">'+esc(v)+'</span>').join('')+'</div>';
+  }
+  if(p.rejects.length){
+    h+='<div class="rejects"><div>'+ic('alert')+' '+t(num(p.rejects.length)+' entr'+(p.rejects.length===1?'y':'ies')+' ignored — not counted in any total below:',
+        num(p.rejects.length)+' entrée(s) ignorée(s) — non comptée(s) dans les totaux ci-dessous :')+'</div><ul>';
+    p.rejects.slice(0,12).forEach(r=>{h+='<li><span class="rt">'+esc(r.tok)+'</span>'+esc(rejectWhy(r.why))+'</li>';});
+    if(p.rejects.length>12)h+='<li>'+t('…and '+num(p.rejects.length-12)+' more','…et '+num(p.rejects.length-12)+' de plus')+'</li>';
+    h+='</ul></div>';
+  }
+  box.innerHTML=h;
+}
+function renderBalance(totBills,r,ex){
+  const exp=expectedCount();
+  const bv=billVal();
+  if(exp===null){
+    const check=(r.bundleCount+ex)*100+r.remSum;
+    return '<div class="balance none"><div class="baltitle"><span class="bic">'+ic('minus')+'</span>'+
+      t('Balance not checked','Concordance non vérifiée')+'</div>'+
+      '<div class="balnote">'+t('Enter the expected bill count above to verify this denomination against the day’s records. Without it, nothing below has been checked against an independent figure.',
+        'Saisir le nombre de billets attendu ci-dessus pour vérifier cette dénomination par rapport aux registres de la journée. Sans cela, rien ci-dessous n’a été comparé à un chiffre indépendant.')+
+      '<br><span style="opacity:.8">'+t('Engine self-test','Autotest du moteur')+': '+num(r.bundleCount+ex)+' × 100 + '+num(r.remSum)+' = '+num(check)+
+      (check===totBills?t(' OK',' OK'):t(' MISMATCH',' NON CONCORDANT'))+'</span></div></div>';
+  }
+  const diff=totBills-exp;
+  const cls=diff===0?'ok':'out';
+  const title=diff===0?t('Balanced','Équilibré'):t('Out of balance','Écart détecté');
+  let h='<div class="balance '+cls+'"><div class="baltitle"><span class="bic">'+ic(diff===0?'check':'alert')+'</span>'+title+'</div><div class="balrow">'+
+    '<div><small>'+t('Expected','Attendu')+'</small><b>'+num(exp)+'</b></div>'+
+    '<div><small>'+t('Counted','Compté')+'</small><b>'+num(totBills)+'</b></div>'+
+    '<div><small>'+t('Difference','Écart')+'</small><b>'+(diff>0?'+':'')+num(diff)+'</b></div></div>';
+  if(diff!==0){
+    const a=Math.abs(diff);
+    let note=t((diff<0?'Short ':'Over by ')+num(a)+' bill(s) — '+money(a*bv)+'.',
+               (diff<0?'Manque ':'Excédent de ')+num(a)+' billet(s) — '+money(a*bv)+'.');
+    const hints=[];
+    if(a%100===0)hints.push(t(a/100+' full bundle(s)','soit '+(a/100)+' liasse(s) complète(s)'));
+    if(a<=100)hints.push(t('could be a single mis-keyed stack','pourrait être une seule pile mal saisie'));
+    if(hints.length)note+=' ('+hints.join(' · ')+')';
+    h+='<div class="balnote">'+esc(note)+'</div>';
+  }else{
+    h+='<div class="balnote">'+t('Counted total matches the expected figure for '+denomName(S.denom)+'.',
+        'Le total compté correspond au chiffre attendu pour '+denomName(S.denom)+'.')+'</div>';
+  }
+  return h+'</div>';
+}
+
+let LAST=null, srTimer=null;
+function render(){
+  const inEl=$('aIn'),outEl=$('out');if(!inEl||!outEl)return{r:null};
+  const p=parseInput(inEl.value);
+  renderReadback(p);
+  const r=solve(p.stacks);
+  const ex=existingCount();
+  const totBills=r.total+ex*100;
+  const totBundles=r.bundleCount+ex;
+  const exp=expectedCount();
+  LAST={r,ex,totBills,totBundles,exp,rejects:p.rejects.length,stacks:p.stacks.slice()};
+
+  const bv=billVal();
+  const en=$('existingNote');if(en)en.textContent=ex>0?t('= '+num(ex*100)+' bills','= '+num(ex*100)+' billets'):'';
+  const xn=$('expectedNote');
+  if(xn)xn.textContent=exp===null?t('leave blank to skip','laisser vide pour ignorer'):'= '+money(exp*bv);
+
+  let h='<div class="sum">'+
+    '<div><small>'+t('Total bills','Total billets')+'</small><b>'+num(totBills)+'</b></div>'+
+    '<div><small>'+t('Value','Valeur')+'</small><b>'+money(totBills*bv)+'</b></div>'+
+    '<div><small>'+t('Bundles','Liasses')+'</small><b>'+num(totBundles)+'</b></div>'+
+    '<div><small>'+t('Stacks opened','Piles entamées')+'</small><b>'+num(r.breaks)+'</b></div>'+
+    '<div><small>'+t('Remainder','Reste')+'</small><b>'+num(r.remSum)+'</b></div></div>';
+
+  h+=renderBalance(totBills,r,ex);
+
+  if(ex>0){
+    h+='<div class="premade"><span class="pm-ic">'+ic('check')+'</span><div>'+
+       t('<b>'+num(ex)+'</b> full bundle(s) already made are included in the totals ('+num(ex*100)+' bills). Only the bundles below need to be built.',
+         '<b>'+num(ex)+'</b> liasse(s) complète(s) déjà faites sont incluses dans les totaux ('+num(ex*100)+' billets). Seules les liasses ci-dessous restent à faire.')+'</div></div>';
+  }
+  h+='<p class="muted">'+t('Whole-stack 100s are made first with nothing opened. Then the biggest stack is opened and spread across bundles — topped with whole stacks and peeled a little at a time — until it is used up, before the next stack is opened.',
+       'Les 100 faits de piles entières ne demandent aucune ouverture. Ensuite la plus grosse pile est entamée et répartie sur plusieurs liasses — complétée par des piles entières et prélevée peu à peu — jusqu’à épuisement, avant d’entamer la pile suivante.')+'</p>';
+
+  if(r.clean.length){
+    h+='<h3>'+t('Clean bundles — nothing opened','Liasses complètes — sans ouverture')+' <span class="count">'+r.clean.length+'</span></h3>';
+    r.clean.forEach((b,i)=>{
+      h+='<div class="bundle clean"><div class="bhead"><span class="bnum">'+t('Bundle','Liasse')+' '+(i+1)+'</span>'+
+         '<span class="pill clean">'+ic('check')+t('no cut','sans coupe')+'</span></div>';
+      h+='<div class="combo">'+b.map(s=>chipNum(s.val,'',t('full stack','pile pleine'))).join('<span class="plus">+</span>')+'<span class="plus">=</span><span class="eq ok">100</span></div></div>';
+    });
+  }
+  if(r.chain.length){
+    h+='<h3>'+t('Spread the open pile — top to bottom','Répartir la pile ouverte — de haut en bas')+' <span class="count">'+r.chain.length+'</span></h3>';
+    r.chain.forEach((b,i)=>{
+      const nStr=t('Bundle','Liasse')+' '+(r.clean.length+i+1);
+      const peels=b.items.filter(x=>x.type==='peel');
+      const opened=peels.some(p2=>p2.opened);
+      const last=peels[peels.length-1];
+      const pill=b.exact?'<span class="pill clean">'+ic('check')+t('no cut','sans coupe')+'</span>'
+                :opened?'<span class="pill chainb">'+t('open a stack','entame une pile')+'</span>'
+                       :'<span class="pill chainb">'+t('from open pile','de la pile ouverte')+'</span>';
+      h+='<div class="bundle chainb"><div class="bhead"><span class="bnum">'+nStr+'</span>'+pill+'</div>';
+      h+='<div class="combo">'+b.items.map(itemChip).join('<span class="plus">+</span>')+'<span class="plus">=</span><span class="eq ok">100</span></div>';
+      h+='<div class="say">'+bundleNarrative(b)+'</div>';
+      if(last&&last.pileAfter>0)h+='<div class="keepflow">'+ic('arrow')+t('the ','le ')+'<b style="margin:0 3px">'+esc(last.pileAfter)+'</b>'+t(' open pile continues to the next bundle',' de pile ouverte continue à la prochaine liasse')+'</div>';
+      h+='</div>';
+    });
+  }
+  if(r.remainder.length){
+    h+='<div class="bundle rem"><div class="bhead"><span class="bnum">'+t('Remainder','Reste')+'</span><span class="pill rem">'+t('loose bills','billets en vrac')+'</span></div>';
+    h+='<div class="combo">'+r.remainder.map(x=>chipNum(x.val,x.type==='pile'?'carry':'',x.type==='pile'?t('open pile','pile ouverte'):t('full stack','pile pleine'))).join('<span class="plus">+</span>')+'<span class="plus">=</span><span class="eq warn">'+num(r.remSum)+'</span></div></div>';
+  }
+  outEl.innerHTML=h;
+
+  clearTimeout(srTimer);
+  srTimer=setTimeout(()=>{
+    const sr=$('srSummary');if(!sr)return;
+    let msg=t(num(totBills)+' bills, '+num(totBundles)+' bundles, '+num(r.remSum)+' loose, '+num(r.breaks)+' stacks opened.',
+              num(totBills)+' billets, '+num(totBundles)+' liasses, '+num(r.remSum)+' en vrac, '+num(r.breaks)+' piles entamées.');
+    if(p.rejects.length)msg=t(num(p.rejects.length)+' entries ignored. ','')+msg;
+    if(exp!==null)msg+=' '+(totBills===exp?t('Balanced.','Équilibré.'):t('Out of balance by '+num(totBills-exp)+'.','Écart de '+num(totBills-exp)+'.'));
+    sr.textContent=msg;
+  },700);
+
+  cards();pips();save();
+  return LAST;
+}
+
+/* ===================== 9. HERO CARDS + DENOMINATION STRIP ===================== */
+function cards(){
+  const R=reserve();
+  const inProg=LAST?LAST.totBills*billVal():0;
+  $('vRes').textContent=money(R.value);
+  $('vResBills').textContent=num(R.bills);
+  $('vResBundles').textContent=num(R.bundles);
+  $('sRes').textContent=inProg>0?t('+ '+money(inProg)+' in progress (not yet locked)','+ '+money(inProg)+' en cours (non verrouillé)'):
+    (R.count?t(num(R.count)+' denomination(s) locked',num(R.count)+' dénomination(s) verrouillée(s)'):t('Nothing locked yet','Rien de verrouillé'));
+  $('sResBills').textContent=R.count?t('across '+num(R.count)+' denomination(s)','sur '+num(R.count)+' dénomination(s)'):'';
+  $('sResBundles').textContent=R.rem?t('+ '+num(R.rem)+' loose','+ '+num(R.rem)+' en vrac'):'';
+
+  const card=$('cardBal'),v=$('vBal'),s=$('sBal');
+  card.className='card';v.className='value sm';
+  if(!R.checked){
+    v.innerHTML='—';
+    s.textContent=t('No expected counts entered','Aucun nombre attendu saisi');
+  }else if(R.out===0){
+    card.className='card ok';v.className='value sm good';
+    v.innerHTML=ic('check')+esc(t('Balanced','Équilibré'));
+    s.textContent=t(num(R.checked)+' of '+num(R.count)+' checked',num(R.checked)+' sur '+num(R.count)+' vérifiée(s)');
+  }else{
+    card.className='card out';v.className='value sm bad';
+    v.innerHTML=ic('alert')+esc(t(num(R.out)+' out',num(R.out)+' écart(s)'));
+    s.textContent=t(num(R.checked)+' of '+num(R.count)+' checked',num(R.checked)+' sur '+num(R.count)+' vérifiée(s)');
+  }
+}
+/* Denomination progress strip — at a glance: what is done, what balances,
+   what is left. Clicking a pip switches to that denomination. */
+function pips(){
+  const box=$('pips');if(!box)return;
+  const recs=S.records||[];
+  let done=0,h='';
+  B.forEach(b=>{
+    const rec=recs.find(r=>r.denom===b[0]);
+    let cls='pip';
+    if(rec){done++;cls+=(rec.expected!=null&&rec.expected!==rec.total)?' out':' done';}
+    if(b[0]===S.denom)cls+=' active';
+    const full=S.lang==='fr'?b[2]:b[1];
+    h+='<button type="button" class="'+cls+'" data-denom="'+esc(b[0])+'" title="'+esc(full)+'" aria-label="'+esc(full)+'">'+
+       '<span class="dot" aria-hidden="true"></span>'+esc(denomShort(b[0]))+'</button>';
+  });
+  box.innerHTML=h;
+  Array.from(box.querySelectorAll('.pip')).forEach(el=>{
+    el.onclick=()=>{const c=el.getAttribute('data-denom');$('denom').value=c;S.denom=c;render();save();};
+  });
+  const pct=B.length?Math.round(done/B.length*100):0;
+  const bar=$('stripBar');if(bar)bar.style.width=pct+'%';
+  const cnt=$('stripCount');if(cnt)cnt.textContent=done+' / '+B.length;
+}
+
+/* ===================== 10. PRINT SHEET (§4.5 measured fit) ===================== */
+function psBundleLine(b,label){
+  const parts=[];
+  b.items.forEach(it=>{
+    if(it.type==='whole')parts.push(''+esc(it.val));
+    else parts.push('<span class="cut">'+esc(it.take)+'&nbsp;'+t('of','de')+'&nbsp;'+esc(it.from)+'</span>');
+  });
+  const peels=b.items.filter(x=>x.type==='peel');
+  const last=peels[peels.length-1];
+  let keep='';
+  if(last&&last.pileAfter>0)keep=' <span class="keep">→ '+t('pile','pile')+' '+esc(last.pileAfter)+'</span>';
+  return '<div class="ps-b'+(b.exact?' clean':'')+'"><span class="bn">'+esc(label)+'</span> '+
+    parts.join('<span class="op">+</span><wbr>')+' <span class="op">=</span><span class="eq">100</span>'+keep+'</div>';
+}
+function heuristicScale(r,ex,exp,rejects,rowsPerCol){
+  let chromeRows=9;
+  if(ex>0)chromeRows+=1;
+  if(rejects)chromeRows+=1;
+  if(exp!==null)chromeRows+=2;
+  if(r.remainder.length)chromeRows+=2;
+  let scale=29/(chromeRows+rowsPerCol);
+  return Math.round(Math.max(0.7,Math.min(2.2,scale))*100)/100;
+}
+/* A bundle line must never be clipped: a truncated count on an audit sheet is
+   worse than small print. Non-breaking runs like "9 of 96" can overflow a
+   narrow column, so any candidate layout that does is rejected outright. */
+function psOverflows(sheet){
+  const els=sheet.querySelectorAll('.ps-b');
+  for(let i=0;i<els.length;i++){if(els[i].scrollWidth>els[i].clientWidth+1)return true;}
+  return false;
+}
+function mmToPx(){const p=$('psProbe');if(!p)return 0;const w=p.getBoundingClientRect().width;return w>0?w/100:0;}
+/* Binary-search the master scale so the sheet genuinely fills one page.
+   Falls back to the 2.7/2.8 row-count estimate where there is no layout
+   engine (e.g. under a headless test runner). */
+function fitPrintSheet(fallback,fallbackCols,blocks){
+  const sheet=$('printSheet');
+  const px=mmToPx();
+  if(!(px>0)){ /* no layout engine — fall back to the 2.7/2.8 estimate */
+    sheet.style.setProperty('--ps',fallback);
+    sheet.style.setProperty('--pscols',fallbackCols);
+    return fallback;
+  }
+  const maxH=PAGE_H_MM*px*PAGE_FILL;
+  const prevStyle=sheet.getAttribute('style')||'';
+  sheet.style.display='block';
+  sheet.style.position='absolute';
+  sheet.style.left='-99999px';
+  sheet.style.top='0';
+  sheet.style.width=(PAGE_W_MM*px)+'px';
+  /* Search over BOTH column count and scale. More columns means shorter but
+     narrower rows, which wrap more and claw the height back — measuring
+     rather than guessing lets that trade-off settle itself. */
+  const maxCols=Math.max(1,Math.min(3,blocks||1));
+  let bestScale=0,bestCols=fallbackCols;
+  for(let c=1;c<=maxCols;c++){
+    sheet.style.setProperty('--pscols',c);
+    let lo=0.60,hi=2.40,best=0;
+    for(let i=0;i<14;i++){
+      const mid=(lo+hi)/2;
+      sheet.style.setProperty('--ps',mid);
+      const h=sheet.getBoundingClientRect().height;
+      if(!(h>0)){best=0;break;}
+      if(h<=maxH&&!psOverflows(sheet)){best=mid;lo=mid;}else{hi=mid;}
+    }
+    if(best>bestScale){bestScale=best;bestCols=c;}
+  }
+  sheet.setAttribute('style',prevStyle);
+  if(!(bestScale>0)){
+    sheet.style.setProperty('--ps',fallback);
+    sheet.style.setProperty('--pscols',fallbackCols);
+    return fallback;
+  }
+  /* floor, never round: the search guarantees `bestScale` fits, and rounding
+     UP would silently break the constraint that was just solved for. */
+  const out=Math.floor(bestScale*100)/100;
+  sheet.style.setProperty('--ps',out);
+  sheet.style.setProperty('--pscols',bestCols);
+  return out;
+}
+function buildPrintSheet(){
+  const data=LAST||render();
+  const {r,ex,totBills,totBundles,exp}=data;
+  const now=new Date();
+  const loc=S.lang==='fr'?'fr-CA':'en-CA';
+  const dateStr=now.toLocaleDateString(loc,{year:'numeric',month:'short',day:'numeric'});
+  const timeStr=now.toLocaleTimeString(loc,{hour:'numeric',minute:'2-digit'});
+  const bv=billVal();
+
+  let h='<div class="ps-head"><div><h1>'+t('Cash Reserve — Bundle Sheet','Réserve — Feuille de liasses')+'</h1>'+
+        '<div class="ps-denom">'+esc(denomName(S.denom))+'</div></div>'+
+        '<div class="ps-meta">'+esc(dateStr)+' · '+esc(timeStr)+'<br>'+t('Value','Valeur')+': '+money(totBills*bv)+'</div></div>';
+  h+='<div class="ps-stats">'+
+     '<div><div class="k">'+t('Total bills','Total billets')+'</div><div class="v">'+num(totBills)+'</div></div>'+
+     '<div><div class="k">'+t('Full bundles','Liasses')+'</div><div class="v">'+num(totBundles)+'</div></div>'+
+     '<div><div class="k">'+t('Stacks opened','Piles entamées')+'</div><div class="v">'+num(r.breaks)+'</div></div>'+
+     '<div><div class="k">'+t('Remainder','Reste')+'</div><div class="v">'+num(r.remSum)+'</div></div></div>';
+  if(ex>0)h+='<p class="ps-note">'+t('Includes '+num(ex)+' pre-made full bundle(s) ('+num(ex*100)+' bills). Only the bundles below need to be built.','Comprend '+num(ex)+' liasse(s) déjà faite(s) ('+num(ex*100)+' billets). Seules les liasses ci-dessous restent à faire.')+'</p>';
+  if(data.rejects)h+='<p class="ps-note">'+t('⚠ '+num(data.rejects)+' entr'+(data.rejects===1?'y was':'ies were')+' rejected on entry and are NOT included.','⚠ '+num(data.rejects)+' entrée(s) rejetée(s) à la saisie et NON incluse(s).')+'</p>';
+
+  const gridBlocks=r.clean.length+r.chain.length;
+  const cols=gridBlocks>24?3:(gridBlocks>9?2:1);
+  const rowsPerCol=Math.ceil(gridBlocks/cols);
+
+  if(r.clean.length){
+    h+='<div class="ps-sectitle">'+t('Clean bundles (nothing opened)','Liasses complètes (sans ouverture)')+' — '+r.clean.length+'</div><div class="ps-grid">';
+    r.clean.forEach((b,i)=>{h+=psBundleLine({items:b.map(s=>({type:'whole',val:s.val}))},t('B','L')+(i+1));});
+    h+='</div>';
+  }
+  if(r.chain.length){
+    h+='<div class="ps-sectitle">'+t('Spread the open pile','Répartir la pile ouverte')+' — '+r.chain.length+'</div><div class="ps-grid">';
+    r.chain.forEach((b,i)=>{h+=psBundleLine(b,t('B','L')+(r.clean.length+i+1));});
+    h+='</div>';
+  }
+  if(r.remainder.length){
+    const remParts=r.remainder.map(x=>x.type==='pile'?('<span class="lo">'+esc(x.val)+'</span>'):(''+esc(x.val))).join('<span class="op">+</span><wbr>');
+    h+='<div class="ps-sectitle">'+t('Remainder (loose bills)','Reste (billets en vrac)')+'</div>'+
+       '<div class="ps-b rem"><span class="bn">'+t('Remainder','Reste')+'</span> '+remParts+' <span class="op">=</span><span class="eq">'+num(r.remSum)+'</span></div>';
+  }
+  if(exp!==null){
+    const diff=totBills-exp;
+    h+='<div class="ps-bal'+(diff===0?'':' out')+'">'+
+       '<span><span class="bk">'+t('Expected','Attendu')+'</span>'+num(exp)+'</span>'+
+       '<span><span class="bk">'+t('Counted','Compté')+'</span>'+num(totBills)+'</span>'+
+       '<span><span class="bk">'+t('Difference','Écart')+'</span>'+(diff>0?'+':'')+num(diff)+'</span>'+
+       '<span>'+(diff===0?t('✓ BALANCED','✓ ÉQUILIBRÉ'):t('✗ OUT — '+money(Math.abs(diff)*bv),'✗ ÉCART — '+money(Math.abs(diff)*bv)))+'</span></div>';
+  }else{
+    h+='<div class="ps-bal" style="border-color:#999;color:#555">'+t('Balance not checked — no expected count was entered.','Concordance non vérifiée — aucun nombre attendu saisi.')+'</div>';
+  }
+  const check=totBundles*100+r.remSum;
+  h+='<div class="ps-check">'+t('Engine self-test','Autotest du moteur')+': '+num(totBundles)+' × 100 + '+num(r.remSum)+' = '+num(check)+' '+(check===totBills?'✓':'⚠')+'</div>';
+  h+='<div class="ps-foot"><span>'+t('Counted by','Compté par')+': <span class="sig"></span></span><span>'+t('Verified by','Vérifié par')+': <span class="sig"></span></span></div>';
+  h+='<div class="ps-build">CRBC '+VERSION+' · build '+BUILD+'</div>';
+
+  $('printSheet').innerHTML=h;
+  fitPrintSheet(heuristicScale(r,ex,exp,data.rejects,rowsPerCol),cols,gridBlocks);
+}
+function doPrint(){buildPrintSheet();window.print();}
+
+/* ===================== 11. UNDO ===================== */
+let UNDO=null,undoTimer=null;
+function snapshot(){
+  return{records:clone(S.records||[]),logs:clone(S.logs||[]),
+    input:$('aIn')?$('aIn').value:'',existing:$('existing')?$('existing').value:'0',
+    expected:$('expected')?$('expected').value:'',denom:$('denom')?$('denom').value:S.denom};
+}
+function pushUndo(label,snap){
+  UNDO={label,snap};
+  const box=$('toast');
+  box.innerHTML='<span>'+esc(label)+'</span>'+
+    '<button type="button" class="tbtn" id="undoBtn">'+ic('undo')+esc(t('Undo','Annuler'))+'</button>'+
+    '<button type="button" class="tclose" id="toastX" aria-label="'+esc(t('Dismiss','Fermer'))+'">'+ic('x')+'</button>';
+  $('undoBtn').onclick=applyUndo;
+  $('toastX').onclick=hideToast;
+  box.classList.add('show');
+  clearTimeout(undoTimer);
+  undoTimer=setTimeout(hideToast,10000);
+}
+function hideToast(){$('toast').classList.remove('show');UNDO=null;clearTimeout(undoTimer);}
+function applyUndo(){
+  if(!UNDO)return;
+  const s=UNDO.snap;
+  S.records=clone(s.records);S.logs=clone(s.logs);
+  if($('aIn'))$('aIn').value=s.input;
+  if($('existing'))$('existing').value=s.existing;
+  if($('expected'))$('expected').value=s.expected;
+  if($('denom')&&B.some(b=>b[0]===s.denom)){$('denom').value=s.denom;S.denom=s.denom;}
+  hideToast();locks();renderLogs();render();save();
+}
+
+/* ===================== 12. LOCKED ROWS ===================== */
+function balTag(rec){
+  if(rec.expected==null)return '<span class="tag na">'+esc(t('not checked','non vérifié'))+'</span>';
+  const d=(rec.total||0)-rec.expected;
+  if(d===0)return '<span class="tag ok">'+ic('check')+esc(t('balanced','équilibré'))+'</span>';
+  return '<span class="tag out">'+ic('alert')+(d>0?'+':'')+num(d)+'</span>';
+}
+function locks(){
+  const tb=$('locks'),tf=$('locksFoot');if(!tb)return;
+  tb.innerHTML='';if(tf)tf.innerHTML='';
+  if(!S.records.length){
+    tb.innerHTML='<tr><td colspan="7" class="muted" style="cursor:default">'+esc(t('No locked answers yet.','Aucune réponse verrouillée.'))+'</td></tr>';
+    cards();pips();return;
+  }
+  S.records.forEach((rec,idx)=>{
+    const bv=(rec.billVal!=null)?rec.billVal:valOf(rec.denom);
+    const val=rec.value!=null?rec.value:(rec.total||0)*bv;
+    const tr=document.createElement('tr');
+    tr.setAttribute('data-row','1');
+    tr.tabIndex=0;
+    tr.innerHTML='<td>'+esc(denomName(rec.denom))+'</td><td>'+num(rec.total)+'</td><td>'+money(val)+'</td>'+
+      '<td>'+num(rec.bundles)+'</td><td>'+num(rec.rem)+'</td><td>'+balTag(rec)+'</td>'+
+      '<td><button type="button" class="xbtn" title="'+esc(t('Delete','Supprimer'))+'" aria-label="'+esc(t('Delete ','Supprimer ')+denomName(rec.denom))+'">'+ic('trash')+'</button></td>';
+    tr.querySelector('.xbtn').onclick=e=>{
+      e.stopPropagation();
+      const snap=snapshot();
+      S.records.splice(idx,1);
+      locks();save();
+      pushUndo(t('Deleted '+denomName(rec.denom)+'.','Suppression de '+denomName(rec.denom)+'.'),snap);
+    };
+    const open=()=>{
+      $('denom').value=rec.denom;S.denom=rec.denom;
+      $('existing').value=rec.existing||0;S.existing=rec.existing||0;
+      $('expected').value=rec.expected==null?'':String(rec.expected);
+      $('aIn').value=rec.input||'';render();save();
+      $('aIn').focus();
+    };
+    tr.onclick=open;
+    tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
+    tb.appendChild(tr);
+  });
+  if(tf){
+    const R=reserve();
+    tf.innerHTML='<tr><td>'+esc(t('Reserve total','Total de la réserve'))+'</td><td>'+num(R.bills)+'</td><td>'+money(R.value)+
+      '</td><td>'+num(R.bundles)+'</td><td>'+num(R.rem)+'</td><td>'+
+      (R.checked?(R.out===0?'<span class="tag ok">'+ic('check')+esc(t('all balanced','tout équilibré'))+'</span>'
+                           :'<span class="tag out">'+ic('alert')+num(R.out)+' '+esc(t('out','écart(s)'))+'</span>')
+                :'<span class="tag na">'+esc(t('not checked','non vérifié'))+'</span>')+'</td><td></td></tr>';
+  }
+  cards();pips();
+}
+function lock(){
+  const input=$('aIn').value.trim();if(!input)return;
+  const p=parseInput(input);
+  if(!p.stacks.length)return;
+  if(p.rejects.length){
+    const ok=window.confirm(t(p.rejects.length+' entry/entries were rejected and are NOT counted:\n\n'+
+        p.rejects.slice(0,10).map(r=>'  '+r.tok+'  ('+rejectWhy(r.why)+')').join('\n')+
+        '\n\nLock this answer anyway?',
+        p.rejects.length+' entrée(s) rejetée(s) et NON comptée(s) :\n\n'+
+        p.rejects.slice(0,10).map(r=>'  '+r.tok+'  ('+rejectWhy(r.why)+')').join('\n')+
+        '\n\nVerrouiller quand même ?'));
+    if(!ok)return;
+  }
+  const x=render();
+  S.records.push({
+    ts:new Date().toISOString(),
+    denom:$('denom').value,billVal:billVal(),
+    input,stacks:p.stacks.join(' '),
+    existing:x.ex,total:x.totBills,value:x.totBills*billVal(),
+    bundles:x.totBundles,rem:x.r.remSum,breaks:x.r.breaks,
+    expected:x.exp,rejects:p.rejects.length
+  });
+  $('aIn').value='';$('out').innerHTML='';$('readback').innerHTML='';
+  $('existing').value='0';S.existing=0;
+  $('expected').value='';S.expected='';
+  locks();render();save();
+  $('aIn').focus();
+}
+
+/* ===================== 13. LOGS ===================== */
+function dateKey(ts){const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dateLabel(ts){return new Date(ts).toLocaleDateString(S.lang==='fr'?'fr-CA':'en-CA',{year:'numeric',month:'long',day:'numeric'});}
+function timeLabel(ts){return new Date(ts).toLocaleTimeString(S.lang==='fr'?'fr-CA':'en-CA',{hour:'numeric',minute:'2-digit'});}
+function renderLogs(){
+  const box=$('logsList');if(!box)return;if(!Array.isArray(S.logs))S.logs=[];
+  const pn=$('purgeNote');
+  if(pn)pn.textContent=S.logs.length?t(num(S.logs.length)+' session(s) stored',num(S.logs.length)+' session(s) conservée(s)'):'';
+  if(!S.logs.length){box.innerHTML='<div class="empty">'+esc(t('No logged sessions yet.','Aucune session consignée.'))+'</div>';return;}
+  const groups={};S.logs.forEach(l=>{(groups[dateKey(l.ts)]=groups[dateKey(l.ts)]||[]).push(l);});
+  const keys=Object.keys(groups).sort((a,b)=>b.localeCompare(a));let h='';
+  keys.forEach((k,ki)=>{
+    const entries=groups[k].slice().sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
+    h+='<details class="logdate" '+(ki===0?'open':'')+'><summary class="logsummary">'+esc(dateLabel(entries[0].ts))+
+       '<span class="sessionmeta">'+entries.length+' '+esc(t('session(s)','session(s)'))+'</span></summary><div class="logbody">';
+    entries.forEach((entry,si)=>{
+      const recs=Array.isArray(entry.records)?entry.records:[];
+      let sv=0,sb=0,sout=0,schk=0;
+      recs.forEach(rc=>{const bv=(rc.billVal!=null)?rc.billVal:valOf(rc.denom);sv+=rc.value!=null?rc.value:(rc.total||0)*bv;sb+=rc.total||0;
+        if(rc.expected!=null){schk++;if(rc.expected!==rc.total)sout++;}});
+      h+='<div class="session"><div class="sessionhead"><span class="tag ok">'+esc(t('Session','Session'))+' '+(si+1)+'</span>'+
+         '<span class="sessionmeta">'+esc(timeLabel(entry.ts))+' · '+num(sb)+' '+esc(t('bills','billets'))+' · '+money(sv)+
+         (schk?(sout?' · <span style="color:var(--bad)">'+num(sout)+' '+esc(t('out','écart(s)'))+'</span>':' · '+esc(t('balanced','équilibré'))):'')+'</span></div>';
+      if(recs.length){
+        h+='<div class="scroll"><table><thead><tr><th scope="col">'+esc(t('Denomination','Dénomination'))+'</th><th scope="col">'+esc(t('Bills','Billets'))+'</th><th scope="col">'+esc(t('Value','Valeur'))+'</th><th scope="col">'+esc(t('Bundles','Liasses'))+'</th><th scope="col">'+esc(t('Remainder','Reste'))+'</th><th scope="col">'+esc(t('Balance','Concordance'))+'</th></tr></thead><tbody>';
+        recs.forEach(rec=>{
+          const bv=(rec.billVal!=null)?rec.billVal:valOf(rec.denom);
+          const val=rec.value!=null?rec.value:(rec.total||0)*bv;
+          h+='<tr><td>'+esc(denomName(rec.denom))+'</td><td>'+num(rec.total)+'</td><td>'+money(val)+'</td><td>'+num(rec.bundles)+'</td><td>'+num(rec.rem)+'</td><td>'+balTag(rec)+'</td></tr>';
+        });
+        h+='</tbody></table></div>';
+      }else h+='<div class="empty">'+esc(t('No locked answers in this session.','Aucune réponse verrouillée.'))+'</div>';
+      h+='</div>';
+    });
+    h+='</div></details>';
+  });
+  box.innerHTML=h;
+}
+function closeSessionAndLog(){
+  if(!Array.isArray(S.records)||!S.records.length)return;
+  if(!Array.isArray(S.logs))S.logs=[];
+  const snap=snapshot();
+  S.logs.unshift({ts:new Date().toISOString(),records:clone(S.records)});
+  S.records=[];$('aIn').value='';$('out').innerHTML='';$('readback').innerHTML='';
+  $('existing').value='0';S.existing=0;$('expected').value='';S.expected='';
+  locks();render();renderLogs();showTab('logs');save();
+  pushUndo(t('Session closed and logged.','Session fermée et consignée.'),snap);
+}
+function purgeLogs(){
+  const days=intOr($('purgeDays').value,90);
+  const cutoff=Date.now()-days*86400000;
+  const keep=(S.logs||[]).filter(l=>new Date(l.ts).getTime()>=cutoff);
+  const removed=(S.logs||[]).length-keep.length;
+  if(!removed){pushUndo(t('Nothing older than '+days+' days.','Rien de plus ancien que '+days+' jours.'),snapshot());return;}
+  const snap=snapshot();
+  S.logs=keep;renderLogs();save();
+  pushUndo(t('Purged '+removed+' session(s) older than '+days+' days.','Purge de '+removed+' session(s) de plus de '+days+' jours.'),snap);
+}
+
+/* ===================== 14. EXPORT / IMPORT ===================== */
+function download(name,mime,text){
+  try{
+    const blob=new Blob([text],{type:mime});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=name;a.style.display='none';
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},400);
+  }catch(e){
+    window.alert(t('Download failed. If this file is open in a preview pane, download it and open it directly.',
+                   'Échec du téléchargement. Si ce fichier est ouvert dans un volet d’aperçu, téléchargez-le et ouvrez-le directement.'));
+  }
+}
+function stamp(){const d=new Date();const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());}
+/* CSV-injection guard: a leading =,+,-,@ is neutralised so Excel treats it as text */
+function csvCell(v){
+  let s=(v==null?'':String(v));
+  if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+  if(/[",\r\n;]/.test(s))s='"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function recRows(rec,when,session){
+  const bv=(rec.billVal!=null)?rec.billVal:valOf(rec.denom);
+  const val=rec.value!=null?rec.value:(rec.total||0)*bv;
+  const diff=rec.expected==null?'':((rec.total||0)-rec.expected);
+  const status=rec.expected==null?t('not checked','non vérifié'):(diff===0?t('balanced','équilibré'):t('OUT','ÉCART'));
+  return[when,session,denomName(rec.denom),bv,rec.stacks||rec.input||'',rec.total||0,val,
+         rec.bundles||0,rec.rem||0,rec.breaks==null?'':rec.breaks,
+         rec.expected==null?'':rec.expected,diff,status];
+}
+function exportCsv(){
+  const head=[t('Logged','Consigné'),t('Session','Session'),t('Denomination','Dénomination'),t('Bill value','Valeur du billet'),
+    t('Stacks entered','Piles saisies'),t('Total bills','Total billets'),t('Value','Valeur'),t('Bundles','Liasses'),
+    t('Remainder','Reste'),t('Stacks opened','Piles entamées'),t('Expected','Attendu'),t('Difference','Écart'),t('Status','Statut')];
+  const rows=[head];
+  (S.records||[]).forEach(r=>rows.push(recRows(r,t('current (not yet logged)','en cours (non consigné)'),'')));
+  (S.logs||[]).forEach((l,i)=>{
+    const when=dateLabel(l.ts)+' '+timeLabel(l.ts);
+    (l.records||[]).forEach(r=>rows.push(recRows(r,when,String(i+1))));
+  });
+  if(rows.length===1){window.alert(t('Nothing to export yet.','Rien à exporter pour l’instant.'));return;}
+  const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+  download('CRBC-'+stamp()+'.csv','text/csv;charset=utf-8',csv);
+}
+function exportJson(){
+  const payload={app:'CRBC',version:VERSION,build:BUILD,exported:new Date().toISOString(),
+    records:S.records||[],logs:S.logs||[]};
+  download('CRBC-backup-'+stamp()+'.json','application/json',JSON.stringify(payload,null,2));
+}
+/* Imported files are untrusted: every field is coerced, and the denomination
+   code is checked against the known list before anything is rendered. */
+function sanRecord(r){
+  if(!r||typeof r!=='object')return null;
+  const denom=B.some(b=>b[0]===r.denom)?r.denom:null;
+  if(!denom)return null;
+  const out={
+    ts:typeof r.ts==='string'?r.ts:new Date().toISOString(),
+    denom,billVal:valOf(denom),
+    input:typeof r.input==='string'?r.input.slice(0,4000):'',
+    stacks:typeof r.stacks==='string'?r.stacks.slice(0,4000):'',
+    existing:Math.max(0,intOr(r.existing,0)||0),
+    total:Math.max(0,intOr(r.total,0)||0),
+    bundles:Math.max(0,intOr(r.bundles,0)||0),
+    rem:Math.max(0,intOr(r.rem,0)||0),
+    breaks:r.breaks==null?null:Math.max(0,intOr(r.breaks,0)||0),
+    expected:r.expected==null?null:Math.max(0,intOr(r.expected,0)||0),
+    rejects:Math.max(0,intOr(r.rejects,0)||0)
+  };
+  out.value=out.total*out.billVal;
+  return out;
+}
+function importJson(text){
+  let d;
+  try{d=JSON.parse(text);}catch(e){window.alert(t('That file is not valid JSON.','Ce fichier n’est pas un JSON valide.'));return;}
+  if(!d||typeof d!=='object'||(!Array.isArray(d.records)&&!Array.isArray(d.logs))){
+    window.alert(t('That does not look like a CRBC backup.','Ce fichier ne semble pas être une copie CRBC.'));return;}
+  const recs=(Array.isArray(d.records)?d.records:[]).map(sanRecord).filter(Boolean);
+  const logs=(Array.isArray(d.logs)?d.logs:[]).map(l=>{
+    if(!l||typeof l!=='object')return null;
+    const rr=(Array.isArray(l.records)?l.records:[]).map(sanRecord).filter(Boolean);
+    return{ts:typeof l.ts==='string'?l.ts:new Date().toISOString(),records:rr};
+  }).filter(Boolean).slice(0,MAXLOGS);
+  const ok=window.confirm(t('Restore '+recs.length+' locked row(s) and '+logs.length+' logged session(s)?\n\nThis REPLACES what is currently stored. You can undo immediately afterwards.',
+    'Restaurer '+recs.length+' ligne(s) verrouillée(s) et '+logs.length+' session(s) consignée(s) ?\n\nCela REMPLACE les données actuelles. Vous pourrez annuler immédiatement après.'));
+  if(!ok)return;
+  const snap=snapshot();
+  S.records=recs;S.logs=logs;
+  locks();renderLogs();render();save();
+  pushUndo(t('Backup restored.','Copie restaurée.'),snap);
+}
+
+/* ===================== 15. INPUT ===================== */
+function onInput(e){
+  const it=e&&e.inputType?String(e.inputType):'';
+  const pasted=(it.indexOf('insertFromPaste')>=0||it.indexOf('insertFromDrop')>=0);
+  if(S.autoSpace&&!pasted){
+    const el=$('aIn');const atEnd=(el.selectionStart===el.value.length);
+    const f=formatAuto(el.value);
+    if(f!==el.value){el.value=f;if(atEnd){el.selectionStart=el.selectionEnd=el.value.length;}}
+  }
+  render();save();
+}
+function stepDenom(dir){
+  const i=B.findIndex(b=>b[0]===S.denom);
+  const j=(i+dir+B.length)%B.length;
+  S.denom=B[j][0];$('denom').value=S.denom;render();save();
+}
+
+/* ===================== 16. SHORTCUTS DIALOG (§4.6) ===================== */
+let modalPrev=null;
+function openShortcuts(){
+  modalPrev=document.activeElement;
+  const rows=[
+    ['Ctrl','Enter',t('Lock in answer','Verrouiller la réponse')],
+    ['Alt','↑ / ↓',t('Previous / next denomination','Dénomination précédente / suivante')],
+    ['Ctrl','P',t('Print the one-page sheet','Imprimer la feuille')],
+    ['←','→',t('Move between tabs','Naviguer entre les onglets')],
+    ['Esc','',t('Dismiss the undo bar or this dialog','Fermer la barre d’annulation ou ce dialogue')]
+  ].map(r=>'<div class="krow"><span>'+esc(r[2])+'</span><span>'+
+     '<kbd>'+esc(r[0])+'</kbd>'+(r[1]?' <kbd>'+esc(r[1])+'</kbd>':'')+'</span></div>').join('');
+  $('modalHost').innerHTML='<div class="modalbg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">'+
+    '<h3 id="mTitle">'+esc(t('Keyboard shortcuts','Raccourcis clavier'))+'</h3>'+rows+
+    '<div style="margin-top:18px;text-align:right"><button type="button" class="btn sm" id="mClose">'+esc(t('Close','Fermer'))+'</button></div></div></div>';
+  const close=$('mClose');
+  close.onclick=closeShortcuts;
+  $('mbg').onclick=e=>{if(e.target.id==='mbg')closeShortcuts();};
+  /* single focusable element, so trapping Tab is trivial */
+  close.onkeydown=e=>{if(e.key==='Tab')e.preventDefault();};
+  close.focus();
+}
+function closeShortcuts(){
+  $('modalHost').innerHTML='';
+  /* return focus to whatever opened it; never leave it stranded on <body> */
+  const back=(modalPrev&&modalPrev.focus&&modalPrev!==document.body)?modalPrev:$('help');
+  if(back&&back.focus)back.focus();
+  modalPrev=null;
+}
+function modalOpen(){return !!$('modalHost').firstChild;}
+
+/* ===================== 17. LABELS / VIEW ===================== */
+function labels(){
+  const dark=S.theme==='dark';
+  $('theme').innerHTML=ic(dark?'sun':'moon')+esc(dark?t('Light mode','Mode clair'):t('Dark mode','Mode sombre'));
+  $('lang').textContent=S.lang==='fr'?'EN':'FR';
+  $('lang').setAttribute('aria-label',S.lang==='fr'?'Switch to English':'Passer en français');
+  $('help').innerHTML=ic('help')+esc(t('Shortcuts','Raccourcis'));
+  $('dComfort').textContent=t('Comfortable','Confortable');
+  $('dCompact').textContent=t('Compact','Compact');
+  $('densityGroup').setAttribute('aria-label',t('Density','Densité'));
+  $('brandTitle').textContent=t('CRBC '+VERSION+' — Cash Reserve Batch Calculator','CRBC '+VERSION+' — Calculateur de liasses de la réserve');
+  $('brandSub').textContent=t('Cash Reserve workflow tool','Outil de flux de la réserve');
+  $('byline').textContent=t('CRBC '+VERSION+' — By Liam Perreault','CRBC '+VERSION+' — Par Liam Perreault');
+  $('lblRes').textContent=t('Reserve total value','Valeur totale de la réserve');
+  $('lblResBills').textContent=t('Reserve bills','Billets de la réserve');
+  $('lblResBundles').textContent=t('Reserve bundles','Liasses de la réserve');
+  $('lblBal').textContent=t('Balance','Concordance');
+  $('stripTitle').textContent=t('Denominations','Dénominations');
+  $('start').innerHTML=ic('play')+esc(t('Start Bundle Assist','Démarrer'));
+  $('lock').innerHTML=ic('lock')+esc(t('Lock in answer','Verrouiller'));
+  $('clear').innerHTML=ic('eraser')+esc(t('Clear Assist','Effacer'));
+  $('print').innerHTML=ic('printer')+esc(t('Print 1 page','Imprimer 1 page'));
+  $('closeSession').innerHTML=ic('archive')+esc(t('Close Session & Log','Fermer et consigner'));
+  $('expCsv').innerHTML=ic('down')+esc(t('Export CSV','Exporter CSV'));
+  $('expJson').innerHTML=ic('down')+esc(t('Export JSON (backup)','Exporter JSON (copie)'));
+  $('impBtn').innerHTML=ic('up')+esc(t('Import backup','Importer une copie'));
+  $('purge').innerHTML=ic('trash')+esc(t('Purge older logs','Purger les anciens journaux'));
+  $('assistHeading').textContent=t('Bundle Assist','Assistant liasses');
+  $('helpText').innerHTML=t('Enter every physical stack once, then press Start. The assistant makes whole-stack 100s first, then <b>opens the biggest stack and spreads it across bundles until it is used up</b> before opening the next one — the fewest stacks opened, and easiest to handle.','Saisir chaque pile physique une seule fois, puis appuyer sur Démarrer. L’assistant fait d’abord les 100 avec des piles entières, puis <b>entame la plus grosse pile et la répartit sur plusieurs liasses jusqu’à épuisement</b> avant d’entamer la suivante — le moins de piles entamées, et le plus simple à manipuler.');
+  $('denomLabel').textContent=t('Denomination','Dénomination');
+  $('existingLabel').textContent=t('Full bundles already made','Liasses complètes déjà faites');
+  $('expectedLabel').textContent=t('Expected bills (optional)','Billets attendus (facultatif)');
+  $('entryLabel').textContent=t('Number entry','Saisie des nombres');
+  $('aInLabel').textContent=t('Stack counts','Nombres des piles');
+  $('autoSpaceTxt').textContent=t('Auto-space every 2 digits','Espace auto tous les 2 chiffres');
+  $('entryHint').innerHTML=t('Tip: with auto-space on, press the spacebar after a single-digit stack (e.g. <b>6</b>) to enter it on its own. A full stack of <b>100</b> can be typed directly.','Astuce : avec l’espace auto, appuyez sur la barre d’espace après une pile à un seul chiffre (ex. <b>6</b>) pour la saisir seule. Une pile complète de <b>100</b> peut être saisie directement.');
+  $('lockedHeading').textContent=t('Locked Bundle Assist Answers','Réponses verrouillées');
+  $('thDenom').textContent=t('Denomination','Dénomination');$('thBills').textContent=t('Bills','Billets');
+  $('thValue').textContent=t('Value','Valeur');$('thBundles').textContent=t('Bundles','Liasses');
+  $('thRem').textContent=t('Remainder','Reste');$('thBalance').textContent=t('Balance','Concordance');
+  $('thAct').textContent=t('Actions','Actions');
+  $('assistTab').textContent=t('Bundle Assist','Assistant liasses');$('logsTab').textContent=t('Logs','Journaux');
+  $('logsHeading').textContent=t('Logs','Journaux');
+  $('logsHelp').textContent=t('Click a date to view everything logged that day.','Cliquer sur une date pour voir tout ce qui a été consigné cette journée.');
+  $('purgeLabel').textContent=t('Retention (days)','Conservation (jours)');
+  document.querySelector('.tabbar').setAttribute('aria-label',t('Sections','Sections'));
+}
+function showTab(name){
+  S.activeTab=name;
+  const isA=name==='assist';
+  $('assist').classList.toggle('hidden',!isA);
+  $('logsPanel').classList.toggle('hidden',isA);
+  $('assistTab').className='tabbtn '+(isA?'active':'');
+  $('logsTab').className='tabbtn '+(isA?'':'active');
+  $('assistTab').setAttribute('aria-selected',isA?'true':'false');
+  $('logsTab').setAttribute('aria-selected',isA?'false':'true');
+  $('assistTab').tabIndex=isA?0:-1;
+  $('logsTab').tabIndex=isA?-1:0;
+  save();
+}
+function view(){
+  document.body.className=(S.theme==='dark'?'dark':'');
+  document.body.setAttribute('data-density',S.density);
+  document.documentElement.lang=S.lang;
+  $('dComfort').className='segbtn '+(S.density==='comfortable'?'active':'');
+  $('dCompact').className='segbtn '+(S.density==='compact'?'active':'');
+  $('dComfort').setAttribute('aria-pressed',S.density==='comfortable'?'true':'false');
+  $('dCompact').setAttribute('aria-pressed',S.density==='compact'?'true':'false');
+  $('autoSpace').classList.toggle('on',S.autoSpace);
+  $('autoSpace').setAttribute('aria-checked',S.autoSpace?'true':'false');
+  labels();showTab(S.activeTab||'assist');banners();pips();
+}
+
+/* ===================== 18. INIT ===================== */
+function init(){
+  probeStorage();
+  load();
+  if(!Array.isArray(S.records))S.records=[];
+  if(!Array.isArray(S.logs))S.logs=[];
+  if(!S.activeTab)S.activeTab='assist';
+  if(S.autoSpace===undefined)S.autoSpace=true;
+  if(S.existing===undefined)S.existing=0;
+  if(S.expected===undefined)S.expected='';
+  if(!S.retention)S.retention=90;
+  /* 2.9: the old layout setting is retired; a narrow saved layout maps to
+     compact density, everything else to comfortable. */
+  if(S.density!=='compact'&&S.density!=='comfortable')S.density=(S.layout==='mobile')?'compact':'comfortable';
+  delete S.layout;
+  if(!B.some(b=>b[0]===S.denom))S.denom='POLY5';
+
+  B.forEach(b=>{const o=document.createElement('option');o.value=b[0];o.textContent=S.lang==='fr'?b[2]:b[1];$('denom').appendChild(o);});
+  $('denom').value=S.denom;
+  $('aIn').value=S.input||'';
+  $('existing').value=S.existing||0;
+  $('expected').value=S.expected||'';
+  $('purgeDays').value=String(S.retention);
+
+  $('start').onclick=()=>{render();$('aIn').focus();};
+  $('lock').onclick=lock;
+  $('clear').onclick=()=>{
+    if(!$('aIn').value && existingCount()===0 && expectedCount()===null)return;
+    const snap=snapshot();
+    $('aIn').value='';$('out').innerHTML='';$('readback').innerHTML='';
+    $('existing').value='0';S.existing=0;$('expected').value='';S.expected='';
+    render();save();
+    pushUndo(t('Assist cleared.','Assistant effacé.'),snap);
+  };
+  $('print').onclick=doPrint;
+  $('closeSession').onclick=closeSessionAndLog;
+  $('expCsv').onclick=exportCsv;
+  $('expJson').onclick=exportJson;
+  $('impBtn').onclick=()=>$('impFile').click();
+  $('impFile').onchange=e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{importJson(String(rd.result||''));e.target.value='';};
+    rd.onerror=()=>{window.alert(t('Could not read that file.','Impossible de lire ce fichier.'));e.target.value='';};
+    rd.readAsText(f);
+  };
+  $('purge').onclick=purgeLogs;
+  $('purgeDays').onchange=()=>{S.retention=intOr($('purgeDays').value,90);save();};
+
+  $('assistTab').onclick=()=>showTab('assist');
+  $('logsTab').onclick=()=>{renderLogs();showTab('logs');};
+  const tabs=[$('assistTab'),$('logsTab')];
+  tabs.forEach(btn=>btn.onkeydown=e=>{
+    const i=tabs.indexOf(e.currentTarget);let j=-1;
+    if(e.key==='ArrowRight'||e.key==='ArrowDown')j=(i+1)%tabs.length;
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=(i-1+tabs.length)%tabs.length;
+    else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;
+    if(j<0)return;e.preventDefault();tabs[j].focus();tabs[j].click();
+  });
+
+  $('dComfort').onclick=()=>{S.density='comfortable';view();save();};
+  $('dCompact').onclick=()=>{S.density='compact';view();save();};
+  $('theme').onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';view();save();};
+  $('help').onclick=openShortcuts;
+  $('lang').onclick=()=>{
+    S.lang=S.lang==='en'?'fr':'en';
+    Array.from($('denom').options).forEach((o,i)=>o.textContent=S.lang==='fr'?B[i][2]:B[i][1]);
+    view();render();locks();renderLogs();save();
+  };
+  $('autoSpace').onclick=()=>{
+    S.autoSpace=!S.autoSpace;
+    $('autoSpace').classList.toggle('on',S.autoSpace);
+    $('autoSpace').setAttribute('aria-checked',S.autoSpace?'true':'false');
+    save();
+  };
+  $('aIn').oninput=onInput;
+  $('existing').oninput=()=>{S.existing=existingCount();render();save();};
+  $('expected').oninput=()=>{S.expected=$('expected').value.trim();render();save();};
+  $('denom').onchange=()=>{S.denom=$('denom').value;render();save();};
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){ if(modalOpen()){e.preventDefault();closeShortcuts();return;} if(UNDO)hideToast(); return; }
+    if(modalOpen())return;
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('assist').classList.contains('hidden')){e.preventDefault();lock();return;}
+    if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();stepDenom(e.key==='ArrowUp'?-1:1);return;}
+    if(e.key==='?'&&e.target===document.body){e.preventDefault();openShortcuts();}
+  });
+
+  window.onbeforeprint=buildPrintSheet;
+  locks();renderLogs();view();render();
+}
+document.addEventListener('DOMContentLoaded',init);
+})();
+
+</script>
+</body>
+</html>

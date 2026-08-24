@@ -1,0 +1,12 @@
+/* ---------------- banners ---------------- */
+.banner{display:flex;align-items:flex-start;gap:var(--s3);border-radius:var(--r-md);
+  padding:var(--s3) var(--s4);margin-bottom:var(--s3);font-size:14px;font-weight:650;
+  line-height:1.5;border:1px solid;box-shadow:var(--e1);animation:drop .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.banner .bi{flex:none;width:26px;height:26px;border-radius:var(--r-xs);display:grid;place-items:center;font-size:15px}
+.banner.danger{border-color:var(--bad-ln);background:var(--bad-bg);color:var(--bad)}
+.banner.danger .bi{background:var(--bad-solid);color:#fff}
+.banner.warn{border-color:var(--warn-ln);background:var(--warn-bg);color:var(--warn)}
+.banner.warn .bi{background:var(--warn);color:var(--warn-bg)}
+.banner .btn{padding:8px 13px;font-size:13px}
+

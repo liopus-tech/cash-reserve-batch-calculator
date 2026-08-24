@@ -1,0 +1,76 @@
+
+/* ===========================================================================
+   CRBC 2.9 — design tokens
+   One system, three scales: radius, elevation, spacing. Every colour is a
+   semantic triple (-fg text / -bg surface / -ln border) so nothing is ad hoc
+   and every pair can be contrast-verified mechanically.
+   Vibrancy lives on the DATA (bundles, numbers, status), not on the page
+   chrome — colour here is signal, not decoration.
+   ======================================================================== */
+:root{
+  /* radius — 4 steps, no more */
+  --r-xs:7px; --r-sm:11px; --r-md:16px; --r-lg:22px; --r-full:999px;
+  /* density multiplier, driven by the Compact/Comfortable control */
+  --sp:1;
+  --s1:calc(4px*var(--sp));  --s2:calc(8px*var(--sp));   --s3:calc(12px*var(--sp));
+  --s4:calc(16px*var(--sp)); --s5:calc(22px*var(--sp));  --s6:calc(30px*var(--sp));
+  --wrap:min(1440px,100%);
+
+  /* ---- LIGHT ---- */
+  --bg:#eaf0f9; --bg2:#dde6f4;
+  --surface:#ffffff; --surface2:#f7fafd; --surfaceHi:#ffffff;
+  --text:#0e1c2e; --muted:#546479; --line:#dbe4f0; --lineHi:#c3d2e6;
+
+  --brand:#1e5fa8; --brand-bg:#e8f1fc; --brand-ln:#9dc4ea; --brand-solid:#2f74b5;
+  --navy:#14314f; --navy2:#1f4f79;
+  --clean:#0d7743; --clean-bg:#e2f6ec; --clean-ln:#7ed0a4; --clean-solid:#12a05a;
+  /* foreground inks for vivid solid fills — bright greens need dark ink,
+     saturated reds need light ink. Each verified against its own fill. */
+  --on-clean:#04220f; --on-bad:#ffffff; --on-gold:#281e04;
+  --carry:#1f6fb0; --carry-bg:#e3f0fb; --carry-ln:#8fc2ec; --carry-solid:#2f74b5;
+  --brk:#9b6116;   --brk-bg:#fdf0dd;   --brk-ln:#eecb92;   --brk-solid:#d08a24;
+  --warn:#a15a12;  --warn-bg:#fbeecf;  --warn-ln:#e8c98a;
+  --bad:#b3261e;   --bad-bg:#fdeceb;   --bad-ln:#f0b4b0;   --bad-solid:#d8382e;
+  --gold:#b78a2e;  --gold2:#d9b25a;    --goldtxt:#947025;
+  --input:#fffbe9; --inputline:#e7d9a3;
+  --focus:#1f4f79;
+
+  /* elevation — a tight contact shadow plus a soft ambient one.
+     Two layers read as depth; one big blur reads as a 2019 modal. */
+  --e1:0 1px 2px rgba(16,38,66,.07), 0 2px 6px rgba(16,38,66,.05);
+  --e2:0 2px 4px rgba(16,38,66,.07), 0 8px 20px -6px rgba(16,38,66,.14);
+  --e3:0 4px 8px rgba(16,38,66,.09), 0 20px 44px -12px rgba(16,38,66,.22);
+  --ring:inset 0 1px 0 rgba(255,255,255,.9);
+  --glow-clean:0 6px 20px -10px rgba(18,160,90,.55);
+  --glow-bad:0 6px 20px -10px rgba(216,56,46,.5);
+  --glow-brand:0 6px 20px -10px rgba(47,116,181,.5);
+  --heroA:#1b4a7a; --heroB:#123456; --heroC:#0d2a45;
+}
+.dark{
+  --bg:#050912; --bg2:#080e1c;
+  --surface:#0e1728; --surface2:#111c31; --surfaceHi:#16223a;
+  --text:#eaf0fb; --muted:#94a6c4; --line:#20304a; --lineHi:#2c3f5e;
+
+  --brand:#5aa4ff; --brand-bg:#0b1f3c; --brand-ln:#1f4d85; --brand-solid:#3d8de8;
+  --navy:#0b1b2e; --navy2:#17395c;
+  --clean:#3ee08f; --clean-bg:#062a1c; --clean-ln:#136141; --clean-solid:#1fbd73;
+  --on-clean:#04220f; --on-bad:#2a0705; --on-gold:#3a2c07;
+  --carry:#6fb2ec; --carry-bg:#0a2338; --carry-ln:#255a86; --carry-solid:#3d8de8;
+  --brk:#ffbe5c;   --brk-bg:#2d2109;   --brk-ln:#6f521a;   --brk-solid:#e09b28;
+  --warn:#f5c86b;  --warn-bg:#2b2210;  --warn-ln:#6a5520;
+  --bad:#ff8f8f;   --bad-bg:#33110f;   --bad-ln:#7a2a26;   --bad-solid:#e0554d;
+  --gold:#f0cd7f;  --gold2:#ffe3a8;    --goldtxt:#e2bd6c;
+  --input:#231c07; --inputline:#4a3d14;
+  --focus:#ffd98a;
+
+  --e1:0 1px 2px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35);
+  --e2:0 2px 4px rgba(0,0,0,.5), 0 10px 24px -8px rgba(0,0,0,.6);
+  --e3:0 4px 10px rgba(0,0,0,.55), 0 24px 50px -14px rgba(0,0,0,.75);
+  --ring:inset 0 1px 0 rgba(255,255,255,.07);
+  --glow-clean:0 8px 26px -12px rgba(62,224,143,.6);
+  --glow-bad:0 8px 26px -12px rgba(255,143,143,.55);
+  --glow-brand:0 8px 26px -12px rgba(90,164,255,.55);
+  --heroA:#17395c; --heroB:#0f2740; --heroC:#0a1a2c;
+}
+body[data-density="compact"]{--sp:.68}
+

@@ -1,0 +1,15 @@
+/* ---------------- toast ---------------- */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(150%);
+  background:var(--surfaceHi);color:var(--text);border-radius:var(--r-md);padding:13px 15px;
+  display:flex;align-items:center;gap:var(--s3);box-shadow:var(--e3);font-weight:750;font-size:14px;
+  z-index:60;max-width:92vw;border:1px solid var(--lineHi);
+  transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s;opacity:0;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto}
+#toast .tbtn{border:1px solid var(--brand-ln);background:var(--brand-bg);color:var(--brand);
+  border-radius:var(--r-xs);padding:7px 13px;font-weight:800;font-size:13px;cursor:pointer;
+  font-family:inherit;flex:none;display:inline-flex;align-items:center;gap:6px}
+#toast .tbtn:hover{filter:brightness(1.1)}
+#toast .tclose{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:3px;
+  font-family:inherit;flex:none;display:grid;place-items:center}
+#toast .tclose .ic{width:16px;height:16px}
+

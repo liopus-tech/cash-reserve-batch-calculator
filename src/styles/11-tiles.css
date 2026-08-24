@@ -1,0 +1,13 @@
+/* ---------------- stat tiles ---------------- */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:var(--s2);margin:var(--s2) 0}
+.sum div{position:relative;border:1px solid var(--line);border-radius:var(--r-md);
+  padding:var(--s3) var(--s3) var(--s3) var(--s4);background:var(--surface2);overflow:hidden}
+.sum div:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand-solid);opacity:.85}
+.sum div:nth-child(2):before{background:var(--gold)}
+.sum div:nth-child(3):before{background:var(--clean-solid)}
+.sum div:nth-child(4):before{background:var(--brk-solid)}
+.sum div:nth-child(5):before{background:var(--carry-solid)}
+.sum small{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:800}
+.sum b{display:block;font-size:clamp(19px,1.8vw,24px);color:var(--text);margin-top:3px;
+  font-weight:800;letter-spacing:-.5px}
+

@@ -1,0 +1,18 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = false
+trim_trailing_whitespace = false
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+# src partials are slices of the shipped file; do not reformat them, or the
+# byte-for-byte build guarantee and `--verify` check will break.
+[src/**]
+insert_final_newline = false
+trim_trailing_whitespace = false

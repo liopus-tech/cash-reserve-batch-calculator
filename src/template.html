@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRBC 2.9</title>
+<style>/*__STYLES__*/</style>
+</head>
+<body class="dark" data-density="comfortable">
+<header class="top">
+  <div class="topin">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">C</div>
+      <div>
+        <h1 id="brandTitle">CRBC 2.9 — Cash Reserve Batch Calculator</h1>
+        <div class="sub" id="brandSub">Cash Reserve workflow tool</div>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="seg" role="group" id="densityGroup" aria-label="Density">
+        <button type="button" id="dComfort" class="segbtn active">Comfortable</button>
+        <button type="button" id="dCompact" class="segbtn">Compact</button>
+      </div>
+      <button type="button" id="lang" class="chip">FR</button>
+      <button type="button" id="theme" class="chip">Light mode</button>
+      <button type="button" id="help" class="chip" aria-haspopup="dialog">Shortcuts</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banners"></div>
+
+  <div class="cards">
+    <div class="card hero"><div class="label" id="lblRes">Reserve total value</div><div id="vRes" class="value">$0</div><div class="csub" id="sRes"></div></div>
+    <div class="card"><div class="label" id="lblResBills">Reserve bills</div><div id="vResBills" class="value">0</div><div class="csub" id="sResBills"></div></div>
+    <div class="card"><div class="label" id="lblResBundles">Reserve bundles</div><div id="vResBundles" class="value">0</div><div class="csub" id="sResBundles"></div></div>
+    <div class="card" id="cardBal"><div class="label" id="lblBal">Balance</div><div id="vBal" class="value sm">—</div><div class="csub" id="sBal"></div></div>
+  </div>
+
+  <div class="strip">
+    <div class="striphead">
+      <span class="striptitle" id="stripTitle">Denominations</span>
+      <div class="stripprog"><i id="stripBar" style="width:0%"></i></div>
+      <span class="stripcount" id="stripCount">0 / 8</span>
+    </div>
+    <div class="pips" id="pips"></div>
+  </div>
+
+  <div class="tabbar" role="tablist" aria-label="Sections">
+    <button type="button" id="assistTab" class="tabbtn active" role="tab" aria-selected="true" aria-controls="assist" tabindex="0">Bundle Assist</button>
+    <button type="button" id="logsTab" class="tabbtn" role="tab" aria-selected="false" aria-controls="logsPanel" tabindex="-1">Logs</button>
+  </div>
+
+  <section id="assist" class="panel" role="tabpanel" aria-labelledby="assistTab" tabindex="0">
+    <h2 id="assistHeading">Bundle Assist</h2>
+    <p id="helpText" class="muted">Enter every physical stack once, then press Start.</p>
+
+    <div class="controls">
+      <div class="field">
+        <label id="denomLabel" for="denom">Denomination</label>
+        <select id="denom"></select>
+        <span class="fieldnote"></span>
+      </div>
+      <div class="field">
+        <label id="existingLabel" for="existing">Full bundles already made</label>
+        <input id="existing" class="numin" type="text" inputmode="numeric" autocomplete="off" value="0">
+        <span class="fieldnote" id="existingNote"></span>
+      </div>
+      <div class="field">
+        <label id="expectedLabel" for="expected">Expected bills (optional)</label>
+        <input id="expected" class="numin" type="text" inputmode="numeric" autocomplete="off" placeholder="—">
+        <span class="fieldnote" id="expectedNote"></span>
+      </div>
+      <div class="field">
+        <label id="entryLabel" for="autoSpace">Number entry</label>
+        <button type="button" class="toggle on" id="autoSpace" role="switch" aria-checked="true"><span class="switch" aria-hidden="true"></span><span id="autoSpaceTxt">Auto-space every 2 digits</span></button>
+        <span class="fieldnote"></span>
+      </div>
+    </div>
+
+    <label for="aIn" class="sr-only" id="aInLabel">Stack counts</label>
+    <textarea id="aIn" placeholder="74 26 6 29 54 57 62 79 84 89 89 96" spellcheck="false" autocomplete="off"></textarea>
+    <p class="muted" id="entryHint" style="margin-top:6px"></p>
+
+    <div id="readback" class="readback"></div>
+
+    <div class="toolbar">
+      <button type="button" id="start" class="btn primary"></button>
+      <button type="button" id="lock" class="btn gold"></button>
+      <button type="button" id="clear" class="btn ghost"></button>
+      <button type="button" id="print" class="btn"></button>
+      <button type="button" id="closeSession" class="btn"></button>
+    </div>
+
+    <div id="out"></div>
+    <div id="srSummary" class="sr-only" role="status" aria-live="polite"></div>
+
+    <h3 id="lockedHeading">Locked Bundle Assist Answers</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th id="thDenom" scope="col">Denomination</th><th id="thBills" scope="col">Bills</th>
+          <th id="thValue" scope="col">Value</th><th id="thBundles" scope="col">Bundles</th>
+          <th id="thRem" scope="col">Remainder</th><th id="thBalance" scope="col">Balance</th>
+          <th><span class="sr-only" id="thAct">Actions</span></th>
+        </tr></thead>
+        <tbody id="locks"></tbody>
+        <tfoot id="locksFoot"></tfoot>
+      </table>
+    </div>
+
+    <div class="toolbar sec">
+      <button type="button" id="expCsv" class="btn sm"></button>
+      <button type="button" id="expJson" class="btn sm"></button>
+      <button type="button" id="impBtn" class="btn sm"></button>
+      <input type="file" id="impFile" accept="application/json,.json" class="hidden">
+    </div>
+  </section>
+
+  <section id="logsPanel" class="panel hidden" role="tabpanel" aria-labelledby="logsTab" tabindex="0">
+    <h2 id="logsHeading">Logs</h2>
+    <p id="logsHelp" class="muted">Click a date to view everything logged that day.</p>
+    <div class="retention">
+      <div class="field">
+        <label id="purgeLabel" for="purgeDays">Retention</label>
+        <select id="purgeDays">
+          <option value="30">30</option><option value="60">60</option>
+          <option value="90" selected>90</option><option value="180">180</option><option value="365">365</option>
+        </select>
+      </div>
+      <button type="button" id="purge" class="btn sm danger"></button>
+      <span class="fieldnote" id="purgeNote"></span>
+    </div>
+    <div id="logsList"></div>
+  </section>
+</main>
+
+<div class="byline" id="byline">CRBC — By Liam Perreault</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modalHost"></div>
+<div id="psProbe" aria-hidden="true"></div>
+<div id="printSheet"></div>
+<script>/*__SCRIPT__*/</script>
+</body>
+</html>

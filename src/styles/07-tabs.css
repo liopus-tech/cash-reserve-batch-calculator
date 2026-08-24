@@ -1,0 +1,20 @@
+/* ---------------- tabs ---------------- */
+.tabbar{display:flex;gap:var(--s2);flex-wrap:wrap;margin:0 0 -1px;position:relative;z-index:2}
+.tabbtn{border:1px solid var(--line);border-bottom-color:transparent;
+  border-radius:var(--r-md) var(--r-md) 0 0;padding:12px 20px;background:var(--surface2);
+  color:var(--muted);font-weight:750;cursor:pointer;font-size:14px;font-family:inherit;
+  display:inline-flex;align-items:center;gap:8px;transition:color .18s,background .18s}
+.tabbtn:hover{color:var(--text);background:var(--surface)}
+.tabbtn.active{background:var(--surface);color:var(--text);border-color:var(--line);
+  border-bottom-color:var(--surface);box-shadow:0 -3px 0 var(--brand-solid) inset}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:0 var(--r-lg) var(--r-lg) var(--r-lg);
+  padding:var(--s5);box-shadow:var(--e2),var(--ring)}
+h2{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+h3{margin:var(--s5) 0 var(--s3);font-size:13px;letter-spacing:.7px;text-transform:uppercase;
+  font-weight:800;color:var(--muted);display:flex;align-items:center;gap:10px}
+h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.count{background:var(--brand-bg);color:var(--brand);border:1px solid var(--brand-ln);
+  border-radius:var(--r-full);font-size:12px;padding:2px 10px;font-weight:800;letter-spacing:0}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.6}
+

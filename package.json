@@ -1,0 +1,27 @@
+{
+  "name": "crbc",
+  "version": "2.9.0",
+  "description": "CRBC — Cash Reserve Batch Calculator. Single-file, fully offline, zero-dependency bundling assistant.",
+  "author": "Liam Perreault",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "offline",
+    "zero-dependency",
+    "vanilla-js",
+    "single-file",
+    "accessibility",
+    "bilingual",
+    "reproducible-build",
+    "cash-handling"
+  ],
+  "engines": {
+    "node": ">=14"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "verify": "node build.js --verify",
+    "test": "node tools/engine-test.js",
+    "test:long": "node tools/engine-test.js 200000",
+    "check": "node build.js --verify && node tools/engine-test.js"
+  }
+}

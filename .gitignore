@@ -1,0 +1,22 @@
+# CRBC is deliberately dependency-free — there is normally nothing to ignore
+# here, but these guard against accidental noise.
+
+# Node / tooling
+node_modules/
+npm-debug.log*
+.npm/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Local user data exported from the app (never commit real reserve data)
+CRBC-*.csv
+CRBC-backup-*.json
+
+# Build scratch
+*.tmp

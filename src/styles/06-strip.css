@@ -1,0 +1,24 @@
+/* ---------------- denomination progress strip ---------------- */
+.strip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s4);margin-bottom:var(--s4);box-shadow:var(--e1),var(--ring)}
+.striphead{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);
+  flex-wrap:wrap;margin-bottom:var(--s3)}
+.striptitle{font-size:11px;text-transform:uppercase;letter-spacing:.9px;font-weight:800;color:var(--muted)}
+.stripprog{flex:1;min-width:120px;height:7px;border-radius:var(--r-full);background:var(--line);overflow:hidden;max-width:260px}
+.stripprog i{display:block;height:100%;border-radius:var(--r-full);
+  background:linear-gradient(90deg,var(--clean-solid),var(--clean));transition:width .45s cubic-bezier(.2,.9,.3,1)}
+.stripcount{font-size:12.5px;font-weight:800;color:var(--text)}
+.pips{display:flex;gap:var(--s2);flex-wrap:wrap}
+.pip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface2);
+  color:var(--muted);border-radius:var(--r-full);padding:7px 13px;font-size:13px;font-weight:750;
+  cursor:pointer;font-family:inherit;transition:transform .18s,box-shadow .18s,border-color .18s,color .18s}
+.pip:hover{transform:translateY(-2px);box-shadow:var(--e1);color:var(--text);border-color:var(--lineHi)}
+.pip .dot{width:8px;height:8px;border-radius:50%;background:var(--lineHi);flex:none}
+.pip.active{border-color:var(--brand);color:var(--brand);background:var(--brand-bg);
+  box-shadow:var(--glow-brand)}
+.pip.active .dot{background:var(--brand-solid)}
+.pip.done{border-color:var(--clean-ln);color:var(--clean);background:var(--clean-bg)}
+.pip.done .dot{background:var(--clean-solid)}
+.pip.out{border-color:var(--bad-ln);color:var(--bad);background:var(--bad-bg)}
+.pip.out .dot{background:var(--bad-solid)}
+

@@ -1,0 +1,28 @@
+/* ---------------- balance block ---------------- */
+.balance{margin:var(--s4) 0;border-radius:var(--r-lg);padding:var(--s4) var(--s5);border:1px solid;
+  box-shadow:var(--e1);position:relative;overflow:hidden}
+.balance:after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,currentColor,transparent 68%);opacity:.09;pointer-events:none}
+.balance.none{border-color:var(--line);background:var(--surface2);color:var(--muted)}
+.balance.none:after{display:none}
+.balance.ok{border-color:var(--clean-ln);background:var(--clean-bg);color:var(--clean);box-shadow:var(--e1),var(--glow-clean)}
+.balance.out{border-color:var(--bad-ln);background:var(--bad-bg);color:var(--bad);
+  box-shadow:var(--e1),var(--glow-bad);border-width:2px}
+.baltitle{position:relative;font-size:16px;font-weight:850;display:flex;align-items:center;gap:10px;
+  margin-bottom:var(--s3);letter-spacing:-.2px}
+.baltitle .bic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:16px}
+.balance.ok .bic{background:var(--clean-solid);color:var(--on-clean)}
+.balance.out .bic{background:var(--bad-solid);color:var(--on-bad)}
+.balance.none .bic{background:var(--line);color:var(--muted)}
+.balrow{position:relative;display:flex;gap:var(--s6);flex-wrap:wrap;font-weight:800}
+.balrow small{display:block;text-transform:uppercase;font-size:10px;letter-spacing:.8px;opacity:.85;font-weight:800}
+.balrow b{font-size:clamp(20px,2vw,26px);display:block;margin-top:3px;letter-spacing:-.6px}
+.balnote{position:relative;margin-top:var(--s3);font-size:12.5px;font-weight:650;opacity:.95;line-height:1.55}
+
+.premade{display:flex;align-items:center;gap:var(--s3);border:1px solid var(--gold2);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%);
+  border-radius:var(--r-md);padding:var(--s3) var(--s4);margin:var(--s3) 0;font-size:13.5px;line-height:1.55}
+.premade .pm-ic{width:32px;height:32px;border-radius:var(--r-xs);display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--on-gold);flex:none}
+.premade b{color:var(--goldtxt)}
+

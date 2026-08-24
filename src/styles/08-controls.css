@@ -1,0 +1,28 @@
+/* ---------------- controls ---------------- */
+.controls{display:flex;gap:var(--s3);flex-wrap:wrap;align-items:flex-start;margin:var(--s4) 0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:800}
+select,input.numin{border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 13px;
+  background:var(--surface2);color:var(--text);font-weight:750;cursor:pointer;font-size:14px;
+  font-family:inherit;transition:border-color .18s,box-shadow .18s,background .18s}
+input.numin{width:132px;cursor:text}
+select:hover,input.numin:hover{border-color:var(--lineHi);background:var(--surface)}
+.fieldnote{font-size:11px;color:var(--muted);font-weight:700;min-height:1.15em;max-width:150px}
+
+.toggle{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);
+  border-radius:var(--r-sm);background:var(--surface2);padding:10px 13px;cursor:pointer;
+  font-weight:750;font-size:13px;color:var(--text);font-family:inherit;transition:border-color .18s}
+.toggle:hover{border-color:var(--lineHi)}
+.switch{width:38px;height:21px;border-radius:var(--r-full);background:var(--lineHi);position:relative;
+  transition:background .2s;flex:none}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:left .2s cubic-bezier(.2,.9,.3,1)}
+.toggle.on .switch{background:linear-gradient(135deg,var(--brand-solid),var(--navy2))}
+.toggle.on .switch:after{left:19px}
+
+textarea{width:100%;min-height:calc(96px*var(--sp));background:var(--input);color:var(--text);
+  border:1px solid var(--inputline);border-radius:var(--r-md);padding:var(--s4);
+  font:16px/1.55 Consolas,"Courier New",monospace;letter-spacing:1.5px;resize:vertical;
+  font-variant-numeric:tabular-nums;transition:border-color .18s,box-shadow .18s}
+textarea:hover{border-color:var(--gold)}
+
