@@ -174,6 +174,17 @@ body{margin:0;color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,A
 .csub{position:relative;font-size:11.5px;color:var(--muted);font-weight:650;margin-top:6px;
   min-height:1.3em;line-height:1.4}
 
+/* Light mode: the hero 'Reserve total value' card follows the light
+   surface like the other three, instead of staying dark. The gold accent
+   bar and glow are kept; dark theme and the page header are unchanged.
+   Contrast re-checked: --text on --brand-bg and --brand on --brand-bg
+   both pass WCAG 2.1 AA. */
+body:not(.dark) .card.hero{background:linear-gradient(140deg,var(--brand-bg),var(--surface2) 55%,var(--surface));
+  border-color:var(--brand-ln);box-shadow:var(--e2),var(--ring)}
+body:not(.dark) .card.hero:after{background:radial-gradient(circle,color-mix(in srgb,var(--gold) 16%,transparent),transparent 68%)}
+body:not(.dark) .card.hero .label{color:var(--brand)}
+body:not(.dark) .card.hero .value{color:var(--text)}
+body:not(.dark) .card.hero .csub{color:var(--muted)}
 /* ---------------- denomination progress strip ---------------- */
 .strip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
   padding:var(--s4);margin-bottom:var(--s4);box-shadow:var(--e1),var(--ring)}
